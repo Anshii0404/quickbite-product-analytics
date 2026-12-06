@@ -1,11 +1,11 @@
 -- =====================================================================
--- QuickBite: 01_schema.sql  (reference schema, week 1)
+-- QuickBite: week 1, file 01 - reference schema
 -- Creates the 12 tables with primary keys and CHECK rules only.
 -- Foreign keys and indexes are added AFTER the bulk load (02_load.sql),
 -- which is much faster than checking every row during the load.
 --
 -- Run from the project folder:
---   psql -U postgres -d quickbite -f sql/01_schema.sql
+--   psql -U postgres -h localhost -d quickbite -f sql/week_01/01_schema.sql
 -- Re-running it drops and recreates everything (the data must be reloaded).
 -- =====================================================================
 

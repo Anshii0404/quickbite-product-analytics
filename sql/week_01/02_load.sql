@@ -1,8 +1,8 @@
 -- =====================================================================
--- QuickBite: 02_load.sql  (week 1)
+-- QuickBite: week 1, file 02 - load the data
 -- Loads data/*.csv, then adds foreign keys and indexes.
 -- Run from the project folder (the \copy paths are relative to it):
---   psql -U postgres -d quickbite -f sql/02_load.sql
+--   psql -U postgres -h localhost -d quickbite -f sql/week_01/02_load.sql
 -- Takes about 2-4 minutes; events.csv (~5M rows) is the slow one.
 -- =====================================================================
 \timing on
@@ -51,4 +51,4 @@ CREATE INDEX idx_events_session     ON events (session_id);
 -- Level 5, question 2 asks you to time a query, add this index, and compare.
 
 ANALYZE;
-\echo 'Done. Next: run sql/checks/week1_validation.sql'
+\echo 'Done. Next: run sql/week_01/03_validation.sql'
