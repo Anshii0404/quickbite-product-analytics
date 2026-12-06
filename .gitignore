@@ -1,0 +1,15 @@
+# Generated data (rebuilt by data_generation/generate_data.py)
+data/*.csv
+
+# Python / Jupyter
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+
+# Power BI temp and local settings
+*.pbix.bak
+~$*
+
+# Never commit credentials
+.env
+*.pgpass
