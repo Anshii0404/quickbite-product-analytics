@@ -4,5 +4,6 @@
 numpy==2.5.5
 pandas==2.2.3
 PyYAML==6.0.4
+pytest
 # Week 6 notebook only:
 jupyter

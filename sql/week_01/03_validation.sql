@@ -1,7 +1,7 @@
 -- =====================================================================
--- QuickBite: week 1 validation (the week 1 exit check)
+-- QuickBite: week 1, file 03 - validation (the week 1 exit check)
 -- Run in DBeaver one query at a time, or all at once with:
---   psql -U postgres -d quickbite -f sql/checks/week1_validation.sql
+--   psql -U postgres -h localhost -d quickbite -f sql/week_01/03_validation.sql
 -- Each block says what you should see. Your numbers will be close, not identical,
 -- to the expected values if you change config.yaml.
 -- =====================================================================

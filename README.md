@@ -22,12 +22,22 @@ python data_generation/generate_data.py
 python data_generation/check_patterns.py
 
 # 3. Create tables and load (run from this folder; about 2-4 minutes)
-psql -U postgres -d quickbite -f sql/01_schema.sql
-psql -U postgres -d quickbite -f sql/02_load.sql
+psql -U postgres -h localhost -d quickbite -f sql/week_01/01_schema.sql
+psql -U postgres -h localhost -d quickbite -f sql/week_01/02_load.sql
 
 # 4. Week 1 exit check
-psql -U postgres -d quickbite -f sql/checks/week1_validation.sql
+psql -U postgres -h localhost -d quickbite -f sql/week_01/03_validation.sql
+
+# 5. Automated tests (database tests need $env:PGPASSWORD set)
+python -m pytest
 ```
+
+## How work is organised
+
+- **By week:** every week has its own folder, `sql/week_01/`, `sql/week_02/`, and so on. Files inside are
+  numbered in the order you use them (`01_...`, `02_...`). Reference solutions sit in a `solutions/` subfolder.
+- **Tested before `main`:** each change is made on a branch, reviewed, covered by tests in `tests/`, and merged
+  into `main` only when every test passes. See `CLAUDE.md` for the full workflow.
 
 ## The data
 
@@ -54,7 +64,8 @@ All patterns are controlled from `data_generation/config.yaml`; the fixed seed m
 | --- | --- |
 | `data_generation/` | Generator, config and a pandas pattern check |
 | `data/` | Generated CSV files (not committed; rebuilt by the script) |
-| `sql/` | Schema, load, cleaning, question bank and views; `sql/checks/` holds validation queries |
+| `sql/week_NN/` | That week's SQL files, numbered in order of use |
+| `tests/` | Automated tests, one file group per week (`test_weekNN_*.py`) |
 | `docs/` | Data dictionary, ER diagram, dashboard BRD, findings log |
 | `dashboard/` | Power BI report and screenshots |
 | `notebooks/` | pandas versions of key analyses |
