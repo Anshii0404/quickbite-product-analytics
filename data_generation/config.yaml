@@ -1,0 +1,135 @@
+# QuickBite synthetic data configuration
+# Every planted pattern (H1-H5, the experiment) is controlled from this file.
+# Change a value, re-run generate_data.py, and the CSVs in data/ are rebuilt.
+# The fixed seed means everyone who runs this gets identical data.
+
+seed: 42
+year: 2026
+
+# ---------------------------------------------------------------- users
+users:
+  total: 50000
+  pre_2026_share: 0.40            # existing users who signed up during 2025
+  pre_2026_already_churned: 0.35  # of those, share with no orders at all in 2026
+  # 2026 signups per month (relative). Oct-Dec is 40% above Jul-Sep: the "signups grew 40%" story.
+  monthly_signup_weights: [1.00, 1.03, 1.06, 1.09, 1.12, 1.15, 1.18, 1.21, 1.24, 1.65, 1.69, 1.74]
+  channels: [organic, referral, google_search, instagram]
+  channel_mix_jan_sep: [0.30, 0.20, 0.25, 0.25]
+  channel_mix_oct_dec: [0.22, 0.13, 0.20, 0.45]   # Q4 paid-social push
+  android_share: {1: 0.60, 2: 0.80}               # by city tier
+  null_city_users: 150                            # data-quality noise
+
+cities:
+  - {name: Bengaluru, tier: 1, weight: 0.22}
+  - {name: Mumbai,    tier: 1, weight: 0.22}
+  - {name: Delhi,     tier: 1, weight: 0.14}
+  - {name: Hyderabad, tier: 1, weight: 0.10}
+  - {name: Jaipur,    tier: 2, weight: 0.11}
+  - {name: Lucknow,   tier: 2, weight: 0.11}
+  - {name: Indore,    tier: 2, weight: 0.05}
+  - {name: Kochi,     tier: 2, weight: 0.05}
+
+# ---------------------------------------------------------------- personas
+# annual_orders = order rate while active (Tier-1); Tier-2 users order at tier_rate_mult of it.
+personas:
+  daily_office:       {annual_orders: 70, qc_share: 0.30, coupon_prob: 0.12, basket_mult: 1.00, churn_mult: 0.8, hours: lunch_dinner}
+  weekly_family:      {annual_orders: 45, qc_share: 0.65, coupon_prob: 0.15, basket_mult: 1.35, churn_mult: 0.8, hours: family}
+  deal_hunter:        {annual_orders: 50, qc_share: 0.45, coupon_prob: 0.70, basket_mult: 0.95, churn_mult: 0.9, hours: all_day}
+  late_night_snacker: {annual_orders: 50, qc_share: 0.75, coupon_prob: 0.15, basket_mult: 0.70, churn_mult: 1.0, hours: late_night}
+  tier2_new_adopter:  {annual_orders: 30, qc_share: 0.35, coupon_prob: 0.30, basket_mult: 0.85, churn_mult: 1.1, hours: all_day}
+
+persona_mix:          # daily_office, weekly_family, deal_hunter, late_night_snacker, tier2_new_adopter
+  1: [0.35, 0.25, 0.15, 0.20, 0.05]
+  2: [0.10, 0.25, 0.20, 0.10, 0.35]
+
+tier_rate_mult: {1: 1.0, 2: 0.6}     # Tier-1 users order about 1.7x as often
+tier_qc_mult:   {1: 1.5, 2: 1.7}     # in cities with dark stores, quick commerce takes most orders
+
+hour_profiles:        # relative order volume by hour 0-23
+  lunch_dinner: [0, 0, 0, 0, 0, 0, 0, 1, 2, 3, 3, 4, 9, 10, 6, 3, 3, 4, 6, 9, 10, 7, 3, 1]
+  family:       [0, 0, 0, 0, 0, 0, 1, 3, 5, 6, 6, 5, 5, 4, 3, 3, 4, 6, 8, 9, 8, 5, 2, 1]
+  late_night:   [6, 4, 2, 1, 0, 0, 0, 0, 1, 1, 1, 2, 3, 3, 2, 2, 2, 3, 4, 5, 6, 8, 10, 9]
+  all_day:      [1, 0, 0, 0, 0, 0, 1, 2, 3, 4, 4, 5, 7, 7, 5, 4, 4, 5, 6, 8, 8, 6, 3, 2]
+
+calendar:
+  weekend_mult: 1.15
+  festive_start: 2026-10-20
+  festive_end: 2026-11-15
+  festive_mult: 1.25
+
+# ---------------------------------------------------------------- H1: channel quality
+channels_behaviour:
+  #               organic referral google_search instagram
+  first_order_prob: [0.75, 0.85, 0.70, 0.55]
+  first_churn:      [0.22, 0.12, 0.27, 0.42]   # chance of never ordering again after order 1
+  churn_per_order:  [0.015, 0.012, 0.020, 0.035]
+  first_order_delay_days: 1.5                  # mean days from signup to first order
+
+# ---------------------------------------------------------------- H3: late deliveries
+delivery:
+  promised_mins: {food: [30, 35, 40], qc: [10, 12, 15]}
+  late_tolerance_mins: 5
+  late_prob: {food: {1: 0.10, 2: 0.13}, qc: {1: 0.07, 2: 0.16}}
+  festive_late_add: 0.04
+  new_partner_days: 90
+  new_partner_late_add: 0.06
+  late_churn_mult: 3.0          # once a user has 2+ late orders, churn per order x3
+  cancel_rate: 0.03
+  cancelled_with_time_share: 0.05   # data-quality noise
+  negative_time_orders: 25          # data-quality noise
+
+# ---------------------------------------------------------------- H4: coupons (planted FALSE)
+coupons:
+  welcome_prob: 0.60            # WELCOME50 on a new user's first order
+  # coupon users churn exactly like everyone else: no churn effect is applied
+
+# ---------------------------------------------------------------- H5: dark stores
+dark_stores:
+  - {store_id: 1, name: QB Koramangala,    city: Bengaluru, opened: 2025-03-10, capacity: 220}
+  - {store_id: 2, name: QB Whitefield,     city: Bengaluru, opened: 2025-05-02, capacity: 220}
+  - {store_id: 3, name: QB Andheri,        city: Mumbai,    opened: 2025-02-14, capacity: 220}
+  - {store_id: 4, name: QB Powai,          city: Mumbai,    opened: 2025-06-20, capacity: 220}
+  - {store_id: 5, name: QB Malviya Nagar,  city: Jaipur,    opened: 2026-06-15, capacity: 160}
+  - {store_id: 6, name: QB Vaishali Nagar, city: Jaipur,    opened: 2026-07-01, capacity: 160}
+  - {store_id: 7, name: QB Gomti Nagar,    city: Lucknow,   opened: 2026-06-15, capacity: 160}
+  - {store_id: 8, name: QB Hazratganj,     city: Lucknow,   opened: 2026-07-01, capacity: 160}
+stock:
+  skus: 500
+  tier_oos_factor: {1: 1.0, 2: 4.0}       # Tier-2 stores run out ~4x as often
+  oos_session_prob: {1: 0.08, 2: 0.30}    # chance a QC order's session hit an unavailable item
+  oos_churn_add: 0.03
+
+# ---------------------------------------------------------------- other tables
+restaurants:
+  total: 3000
+  pre_2026_share: 0.85
+partners:
+  per_store: 60
+  food_total: 1020
+membership:
+  min_orders: 3
+  join_prob_per_order: 0.03
+  order_rate_mult: 1.5
+  renew_prob: 0.70
+  plans:
+    - {plan: monthly,   days: 30, price: 149, share: 0.7}
+    - {plan: quarterly, days: 90, price: 399, share: 0.3}
+
+# ---------------------------------------------------------------- H2 + experiment: app events
+events:
+  search_prob: 0.60
+  early_fail_sessions_per_order: 0.7       # browse-and-leave sessions
+  early_fail_depth_probs: [0.45, 0.25, 0.20, 0.10]  # stop after app_open / search / view_item / add_to_cart
+  # checkout -> payment conversion = 1 / (1 + failed checkout sessions per order)
+  checkout_fail_rate: 0.176                # ~85% conversion
+  checkout_fail_rate_android_tier2: 0.818  # ~55% conversion (H2)
+  duplicate_share: 0.01                    # data-quality noise
+
+experiment:
+  name: one_tap_checkout
+  start: 2026-11-23
+  end: 2026-12-06
+  control_conversion: 0.85
+  relative_lift: 0.04
+  checkout_fail_rate_treatment: 0.131
+  checkout_fail_rate_android_tier2_treatment: 0.748

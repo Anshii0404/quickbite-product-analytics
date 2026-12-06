@@ -1,0 +1,8 @@
+# Python packages for the QuickBite data generator.
+# pandas is pinned to 2.2.3: on Windows with Smart App Control on, pandas 3.x
+# compiled files were blocked ("An Application Control policy has blocked this file").
+numpy==2.5.5
+pandas==2.2.3
+PyYAML==6.0.4
+# Week 6 notebook only:
+jupyter
