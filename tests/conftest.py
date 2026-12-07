@@ -56,19 +56,44 @@ def _psql_path():
     return str(default) if default.exists() else None
 
 
+def _password_file():
+    """psql's own password file, kept outside the repository (never commit a password)."""
+    if os.environ.get("PGPASSFILE"):
+        return Path(os.environ["PGPASSFILE"])
+    if os.name == "nt":
+        return Path(os.environ.get("APPDATA", "")) / "postgresql" / "pgpass.conf"
+    return Path.home() / ".pgpass"
+
+
 @pytest.fixture(scope="session")
 def psql():
-    """Run SQL against the local quickbite database. Needs PGPASSWORD set in the environment."""
+    """Run SQL against the local quickbite database.
+
+    Needs the password in PGPASSWORD or in psql's password file
+    (%APPDATA%\\postgresql\\pgpass.conf on Windows).
+
+    run(sql=...)     one statement, returns rows as lists of strings
+    run(file=...)    a .sql file
+    run(script=...)  several statements and psql commands fed on stdin, returns rows;
+                     wrap them in BEGIN ... ROLLBACK to leave the database unchanged
+    """
     exe = _psql_path()
     if not exe:
         pytest.skip("psql not found")
-    if not os.environ.get("PGPASSWORD"):
-        pytest.skip("PGPASSWORD not set; database tests skipped")
-    base = [exe, "-U", "postgres", "-h", "localhost", "-d", "quickbite", "-v", "ON_ERROR_STOP=1", "-X"]
+    if not os.environ.get("PGPASSWORD") and not _password_file().exists():
+        pytest.skip("no PGPASSWORD and no pgpass.conf; database tests skipped")
+    base = [exe, "-U", "postgres", "-h", "localhost", "-d", "quickbite", "-v", "ON_ERROR_STOP=1", "-X", "-w"]
 
-    def run(sql=None, file=None):
-        args = base + (["-At", "-F", "|", "-c", sql] if sql else ["-q", "-f", str(file)])
-        res = subprocess.run(args, capture_output=True, text=True, cwd=ROOT, timeout=600)
+    def run(sql=None, file=None, script=None):
+        stdin = None
+        if sql:
+            args = base + ["-At", "-F", "|", "-c", sql]
+        elif file:
+            args = base + ["-q", "-f", str(file)]
+        else:
+            args = base + ["-q", "-At", "-F", "|"]
+            stdin = script
+        res = subprocess.run(args, input=stdin, capture_output=True, text=True, cwd=ROOT, timeout=900)
         if res.returncode != 0:
             raise AssertionError(f"psql failed: {res.stderr.strip()}")
         return [line.split("|") for line in res.stdout.strip().splitlines() if line]
