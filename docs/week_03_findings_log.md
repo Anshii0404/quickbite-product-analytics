@@ -1,8 +1,8 @@
 # QuickBite findings log (week 3)
 
 One row per hypothesis: the verdict, the numbers behind it, and what it is worth. Effort and rank
-("Fix first") are proposed below: effort is to be agreed with the stakeholder who owns each fix (a mock
-discussion), and the rank is impact ÷ effort. The "So what" column is yours: one line on what QuickBite should do.
+("Fix first") are below: effort was agreed with the stakeholder who owns each fix in a mock discussion on
+7 Dec 2026 (all four proposals accepted), and the rank is impact ÷ effort. The "So what" column is yours: one line on what QuickBite should do.
 
 GOV at stake is per month. The data is sampled (one user or order stands for 10 real ones), so the real-scale
 figure is 10 times the sample figure. ₹1 lakh = ₹100,000; ₹1 crore = ₹100 lakh.
@@ -43,8 +43,8 @@ they were independent would overstate the certainty.
 
 ## Fix first
 
-Ranked by monthly GOV at stake ÷ effort (Low = 1, Medium = 2, High = 3), sample figures. Efforts are proposed and
-should be confirmed with each owner.
+Ranked by monthly GOV at stake ÷ effort (Low = 1, Medium = 2, High = 3), sample figures. Efforts were agreed with
+each owner in a mock discussion on 7 Dec 2026.
 
 | Rank | Fix | Owner | GOV a month (sample) | Effort | Score | Why this effort |
 | --- | --- | --- | --- | --- | --- | --- |
