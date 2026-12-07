@@ -14,7 +14,32 @@ figure is 10 times the sample figure. ₹1 lakh = ₹100,000; ₹1 crore = ₹10
 | H3 | Late deliveries drive churn | **Confirmed** | After 2+ late deliveries, 4.87% of a user's orders are their last, against about 2% after 0-1 late (orders 3+, before Dec). Lateness comes from new partners (joined under 90 days: quick commerce 17.7% late vs 7.6% for experienced) and the festive season (about +4 points). | ₹13.8 lakh (sample), about ₹1.4 crore real: 663 users a month stop ordering after repeated lateness | `sql/week_03/02_churn_coupons_stores.sql`, H3a-H3c | session 4 | session 4 | |
 | H4 | Coupon-heavy users churn more | **Rejected** | Churn 56.9% for coupon-heavy users vs 58.3% for the rest (users with 3+ orders): a 1.4-point gap in the other direction, p = 0.085 in a two-proportion z-test, so not significant. Order counts are alike (20.6 vs 21.8). Coupons are not the churn problem. | None: no action on coupons for retention | `sql/week_03/02_churn_coupons_stores.sql`, H4a-H4b | none | not ranked | |
 | H5 | Tier-2 dark stores are below break-even | **Confirmed** | Last 90 days: all 4 Tier-2 stores (Jaipur, Lucknow, opened Jun-Jul 2026) take 49-51 orders a day against a break-even of 100 (1,000 real) and use about 31% of capacity; all 4 Tier-1 stores take 136-139. Tier-2 stores are out of stock on about 12% of products against 3% in Tier 1. | ₹42.6 lakh (sample), about ₹4.3 crore real: the extra quick-commerce GOV a month the 4 stores need to reach break-even (6,012 orders a month short) | `sql/week_03/02_churn_coupons_stores.sql`, H5a-H5c | session 4 | session 4 | |
-| Exp | One-tap checkout lifts conversion | session 3 | | | | | | |
+| Exp | One-tap checkout lifts conversion | **Confirmed: ship, and monitor cancellations** | Per-user checkout → payment conversion 79.71% → 82.76%: +3.05 points (+3.8% relative), z = 4.73, p < 0.0001, 95% CI +1.8 to +4.3 points. Split passed (5,659 vs 5,626, p = 0.76). The lift held in week 2 (+2.2 then +2.8 points), so no novelty effect. Payment failures fell 12% (significant). The pre-set rule says "do not ship" because cancellations rose 2.96% → 3.14% (+6.3%), but that change is noise (p = 0.44; CI -10% to +22%). One-tap barely helps Android Tier-2 (66% → 68%), so H2 still needs its own fix. | ₹8.6 lakh gain (sample), about ₹86 lakh real: 1,573 more paid orders a month | `sql/week_03/03_experiment.sql`, E1-E6 | session 4 | session 4 | |
+
+## Experiment readout: one-tap checkout
+
+**Recommendation: ship to everyone, and watch cancellations for two weeks.** The pre-set decision rule, read
+literally, says "do not ship": the cancellation guardrail moved by more than 2%. But that rule compares point
+estimates, and a 3% rate measured on about 10,000 orders per arm cannot detect a 2% change: the 95% interval for
+the change runs from -10% to +22%. No guardrail is significantly worse, and one (payment failures) is
+significantly better.
+
+| Check | Result | Status |
+| --- | --- | --- |
+| Sample ratio (50/50 split) | 5,659 control vs 5,626 treatment, chi-square p = 0.76 | Pass |
+| Primary: conversion per user | 79.71% → 82.76%, +3.05 points (+3.8%), p < 0.0001, CI +1.8 to +4.3 | Significant win |
+| Guardrail: AOV | ₹557.6 → ₹556.8 (-0.2%) | OK |
+| Guardrail: payment failures | 20.5% → 18.0% of checkout sessions (-12%, p < 0.001) | Better |
+| Guardrail: cancellations | 2.96% → 3.14% (+6.3%, p = 0.44) | Above the 2% line, but noise |
+| Novelty | Lift +2.2 points in week 1, +2.8 in week 2 | No novelty effect |
+| Android Tier-2 | 66.4% → 68.3% | Not fixed by one-tap (H2) |
+
+**For next time:** write guardrails as "not significantly worse by more than 2%" (a non-inferiority test), and size
+the test for the guardrails too, not only the primary metric.
+
+**Method note:** users, not sessions, were randomized, so the primary metric is one number per user (the share of
+their checkout sessions that ended in payment) and the arms' averages are compared. Testing 25,000 sessions as if
+they were independent would overstate the certainty.
 
 ## Drill-down: "Quick-commerce orders fell last week"
 
