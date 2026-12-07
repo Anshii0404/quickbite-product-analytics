@@ -16,6 +16,8 @@
 --                                (vw_order_churn added in week 4: BRD requirement REQ-1)
 --   page 4 Dark-store economics  vw_store_daily, vw_store_fill_rate
 --   page 5 Experiment readout    vw_experiment_results
+--   shared filters (week 4)      vw_dim_city, vw_dim_device, vw_dim_business_line;
+--                                dates use the dim_date table
 --
 -- Each view must answer in under 5 seconds. The ones that read the 5M app
 -- events are MATERIALIZED (stored), like events_clean; the rest are plain views.
@@ -30,7 +32,7 @@ BEGIN
              WHERE n.nspname = 'public'
                AND c.relname IN ('vw_daily_kpis', 'vw_city_monthly', 'vw_session_funnel', 'vw_cohort_retention',
                                  'vw_user_churn', 'vw_order_churn', 'vw_store_daily', 'vw_store_fill_rate',
-                                 'vw_experiment_results')
+                                 'vw_experiment_results', 'vw_dim_city', 'vw_dim_device', 'vw_dim_business_line')
     LOOP
         IF r.relkind = 'm' THEN EXECUTE format('DROP MATERIALIZED VIEW %I CASCADE', r.relname);
         ELSIF r.relkind = 'v' THEN EXECUTE format('DROP VIEW %I CASCADE', r.relname);
@@ -209,7 +211,8 @@ qc AS (
     WHERE business_line = 'qc'
     GROUP BY user_id
 )
-SELECT u.user_id, u.signup_ts, DATE_TRUNC('week', u.signup_ts)::date AS signup_week,
+SELECT u.user_id, u.signup_ts, u.signup_ts::date AS signup_date,
+       DATE_TRUNC('week', u.signup_ts)::date AS signup_week,
        u.acquisition_channel, u.city, u.city_tier, u.device_os, u.persona,
        COALESCE(o.delivered_orders, 0)                       AS delivered_orders,
        COALESCE(o.late_orders, 0)                            AS late_orders,
@@ -450,3 +453,27 @@ SELECT 'Recommendation', 'decision', 6, NULL, NULL, NULL, NULL, NULL, NULL,
             THEN 'SHIP, and monitor cancellations for 2 weeks' ELSE 'DO NOT SHIP' END
 FROM checks
 ORDER BY sort_order;
+
+
+-- ---------------------------------------------------------------------
+-- 10-12. Dimensions for the shared filters (added in week 4)
+-- Power BI links each of these, one to many, to every view that has the
+-- column, so one slicer filters every page. Every value used in a view must
+-- appear here, or its rows fall out of filtered visuals (tested).
+-- ---------------------------------------------------------------------
+CREATE VIEW vw_dim_city AS
+SELECT city,
+       city_tier,
+       CASE WHEN city_tier IS NULL THEN 'Unknown' ELSE 'Tier ' || city_tier END AS tier_label,
+       city IN (SELECT city FROM dark_stores)                                    AS has_dark_store
+FROM (SELECT DISTINCT city, city_tier FROM users_clean) c;
+
+CREATE VIEW vw_dim_device AS
+SELECT device_os,
+       CASE device_os WHEN 'android' THEN 'Android' WHEN 'ios' THEN 'iOS' END AS device_label
+FROM (SELECT DISTINCT device_os FROM users_clean) d;
+
+CREATE VIEW vw_dim_business_line AS
+SELECT business_line,
+       CASE business_line WHEN 'food' THEN 'Food delivery' WHEN 'qc' THEN 'Quick commerce' END AS business_line_label
+FROM (VALUES ('food'), ('qc')) b(business_line);
