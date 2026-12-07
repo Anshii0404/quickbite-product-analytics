@@ -11,7 +11,27 @@ figure is 10 times the sample figure. ₹1 lakh = ₹100,000; ₹1 crore = ₹10
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | H1 | Users from paid social (Instagram) stop ordering sooner | **Confirmed** | D30 retention: Instagram 29.6% vs referral 67.2%, organic 52.2%, Google 45.6% (Jan-Nov 2026 signups). The gap has been steady all year; what changed is the mix: Instagram rose from about 25% to about 46% of signups from late September. | ₹7.4 lakh (sample), about ₹74 lakh real: 358 more users a month would still be ordering at the other channels' D30 rate | `sql/week_03/01_retention_funnel.sql`, H1a-H1c | session 4 | session 4 | |
 | H2 | Android users in Tier-2 cities drop off at payment | **Confirmed** | Checkout → payment: Android Tier-2 55.0% vs 85.0% for Android Tier-1 and about 85% for iOS in both tiers. Every earlier funnel step is normal for them (93% view → cart, 96% cart → checkout), so the leak is the payment step itself. | ₹29 lakh (sample), about ₹2.9 crore real: 5,274 more paid orders a month at the others' conversion rate | `sql/week_03/01_retention_funnel.sql`, H2a-H2c | session 4 | session 4 | |
-| H3 | Late deliveries drive churn | session 2 | | | | | | |
-| H4 | Coupon-heavy users churn more | session 2 | | | | | | |
-| H5 | Tier-2 dark stores are below break-even | session 2 | | | | | | |
+| H3 | Late deliveries drive churn | **Confirmed** | After 2+ late deliveries, 4.87% of a user's orders are their last, against about 2% after 0-1 late (orders 3+, before Dec). Lateness comes from new partners (joined under 90 days: quick commerce 17.7% late vs 7.6% for experienced) and the festive season (about +4 points). | ₹13.8 lakh (sample), about ₹1.4 crore real: 663 users a month stop ordering after repeated lateness | `sql/week_03/02_churn_coupons_stores.sql`, H3a-H3c | session 4 | session 4 | |
+| H4 | Coupon-heavy users churn more | **Rejected** | Churn 56.9% for coupon-heavy users vs 58.3% for the rest (users with 3+ orders): a 1.4-point gap in the other direction, p = 0.085 in a two-proportion z-test, so not significant. Order counts are alike (20.6 vs 21.8). Coupons are not the churn problem. | None: no action on coupons for retention | `sql/week_03/02_churn_coupons_stores.sql`, H4a-H4b | none | not ranked | |
+| H5 | Tier-2 dark stores are below break-even | **Confirmed** | Last 90 days: all 4 Tier-2 stores (Jaipur, Lucknow, opened Jun-Jul 2026) take 49-51 orders a day against a break-even of 100 (1,000 real) and use about 31% of capacity; all 4 Tier-1 stores take 136-139. Tier-2 stores are out of stock on about 12% of products against 3% in Tier 1. | ₹42.6 lakh (sample), about ₹4.3 crore real: the extra quick-commerce GOV a month the 4 stores need to reach break-even (6,012 orders a month short) | `sql/week_03/02_churn_coupons_stores.sql`, H5a-H5c | session 4 | session 4 | |
 | Exp | One-tap checkout lifts conversion | session 3 | | | | | | |
+
+## Drill-down: "Quick-commerce orders fell last week"
+
+**Verdict: no incident; a broad weekday dip inside normal week-to-week movement.** In the latest full week
+(21-27 Dec) delivered quick-commerce orders fell 6.0% (5,014 to 4,712), but the week before was a high one
+(+5.1%), so against the 4-week average the drop is 4.0%.
+
+- **Weekdays carry the loss:** weekdays fell 8.3% and hold 97% of the loss but 70% of orders; weekends were flat
+  (-0.7%). The week contains Christmas.
+- **No single store, device, tier or category explains it:** each slice's share of the loss is close to its share
+  of orders (Android 67% of the loss and 67% of orders; Tier 2 31% and 27%).
+- **Fewer people ordered, not smaller habits:** ordering users fell 4.4% (3,583 to 3,425); orders per user barely
+  moved (1.40 to 1.38).
+- **Stock-outs did not cause it:** unavailable-item events fell from 9.7 to 8.5 per 100 product views.
+- **The bigger picture is the 18% drop in mid-November** (16-22 Nov against the 4 weeks before), when the festive
+  season ended. Since then weekly orders have run at about 4,700-5,000, close to the pre-festive level of
+  September and early October (about 4,900-5,100) and drifting slightly down. Watch the next two weeks before
+  acting.
+
+Source: `sql/week_03/02_churn_coupons_stores.sql`, D1-D4.
