@@ -45,3 +45,18 @@ def test_data_dictionary_lists_every_column():
             assert (table, col) in rows, f"{table}.{col} missing from the data dictionary"
     for table, col in [("orders_clean", "is_late"), ("dq_log", "issue")]:
         assert (table, col) in rows, f"{table}.{col} missing from the data dictionary"
+
+
+def dictionary_rows():
+    """{(table, column): [type, meaning, example, allowed values]} from the dictionary's tables."""
+    rows = {}
+    for line in DICTIONARY.read_text(encoding="utf-8").splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) == 6 and cells[0] not in ("Table", "---"):
+            rows[(cells[0], cells[1])] = cells[2:]
+    return rows
+
+
+def test_data_dictionary_rows_are_filled_in():
+    empty = [f"{t}.{c}" for (t, c), cells in dictionary_rows().items() if not all(cells)]
+    assert empty == [], f"rows with an empty cell: {empty}"
