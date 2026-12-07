@@ -1,4 +1,6 @@
-"""Week 3, session 4: the 8 dashboard views exist, answer in under 5 seconds, and reconcile.
+"""Week 3, session 4: the dashboard views exist, answer in under 5 seconds, and reconcile.
+
+Eight views from week 3, plus vw_order_churn added in week 4 (BRD requirement REQ-1).
 
 Each view is checked against an independent number: the pattern checker's pandas results or the
 session 1-3 analysis. The rebuild script itself runs inside BEGIN ... ROLLBACK.
@@ -12,7 +14,8 @@ from conftest import SQL
 FILE = SQL / "week_03" / "04_views.sql"
 VIEWS = {
     "vw_daily_kpis": "v", "vw_city_monthly": "v", "vw_session_funnel": "m", "vw_cohort_retention": "v",
-    "vw_user_churn": "m", "vw_store_daily": "v", "vw_store_fill_rate": "v", "vw_experiment_results": "m",
+    "vw_user_churn": "m", "vw_order_churn": "m", "vw_store_daily": "v", "vw_store_fill_rate": "v",
+    "vw_experiment_results": "m",
 }
 
 
@@ -108,3 +111,9 @@ def test_experiment_results_match_the_session_3_readout(psql):
     assert rows["Payment-failure rate (% of checkout sessions)"][5] == "significantly better"
     assert rows["Decision by the pre-set rule"][5] == "DO NOT SHIP"
     assert rows["Recommendation"][5].startswith("SHIP")
+
+
+def test_order_churn_matches_h3(psql, metrics):
+    for bucket, pct in psql("SELECT late_so_far, ROUND(100.0 * SUM(last_orders) / SUM(orders), 2) "
+                            "FROM vw_order_churn GROUP BY 1"):
+        assert abs(float(pct) - metrics["last_order_pct_by_late"][bucket]) <= 0.011
