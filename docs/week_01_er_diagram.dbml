@@ -1,0 +1,138 @@
+// QuickBite ER diagram. Paste into https://dbdiagram.io to draw and export it.
+// Generated from sql/week_01/01_schema.sql; foreign keys from sql/week_01/02_load.sql.
+
+Table users {
+  user_id int [pk]
+  signup_ts timestamp [not null]
+  city varchar(30)
+  city_tier smallint
+  acquisition_channel varchar(20) [not null]
+  device_os varchar(10) [not null]
+  persona varchar(30) [not null]
+}
+
+Table orders {
+  order_id bigint [pk]
+  user_id int [not null]
+  business_line varchar(4) [not null]
+  restaurant_id int
+  store_id smallint
+  partner_id int [not null]
+  order_ts timestamp [not null]
+  gross_value numeric(10, 2) [not null]
+  discount numeric(10, 2) [not null]
+  delivery_fee numeric(6, 2) [not null]
+  coupon_code varchar(20)
+  status varchar(10) [not null]
+  promised_mins smallint [not null]
+  actual_mins smallint
+}
+
+Table order_items {
+  order_item_id bigint [pk]
+  order_id bigint [not null]
+  sku_id int
+  menu_item varchar(60)
+  category varchar(40) [not null]
+  qty smallint [not null]
+  unit_price numeric(8, 2) [not null]
+}
+
+Table restaurants {
+  restaurant_id int [pk]
+  restaurant_name varchar(60) [not null]
+  city varchar(30) [not null]
+  cuisine varchar(30) [not null]
+  rating numeric(2, 1)
+  commission_pct smallint [not null]
+  onboarded_date date [not null]
+}
+
+Table dark_stores {
+  store_id smallint [pk]
+  store_name varchar(40) [not null]
+  city varchar(30) [not null]
+  city_tier smallint [not null]
+  opened_date date [not null]
+  daily_capacity int [not null]
+}
+
+Table skus {
+  sku_id int [pk]
+  sku_name varchar(80) [not null]
+  category varchar(40) [not null]
+  brand varchar(30) [not null]
+  mrp numeric(8, 2) [not null]
+  margin_pct smallint [not null]
+}
+
+Table delivery_partners {
+  partner_id int [pk]
+  city varchar(30) [not null]
+  store_id smallint
+  joined_date date [not null]
+}
+
+Table events {
+  event_id bigint [pk]
+  user_id int [not null]
+  session_id bigint [not null]
+  event_name varchar(30) [not null]
+  event_ts timestamp [not null]
+  device_os varchar(10) [not null]
+  business_line varchar(4) [not null]
+  restaurant_id int
+  store_id smallint
+  sku_id int
+}
+
+Table inventory_snapshots {
+  store_id smallint [pk]
+  sku_id int [pk]
+  snapshot_date date [pk]
+  in_stock boolean [not null]
+}
+
+Table experiments {
+  user_id int [pk]
+  experiment_name varchar(40) [pk]
+  variant varchar(10) [not null]
+  assigned_ts timestamp [not null]
+}
+
+Table subscriptions {
+  subscription_id int [pk]
+  user_id int [not null]
+  plan varchar(10) [not null]
+  start_date date [not null]
+  end_date date [not null]
+  price numeric(6, 2) [not null]
+}
+
+Table dim_date {
+  calendar_date date [pk]
+  week_start date [not null]
+  month smallint [not null]
+  month_name char(3) [not null]
+  quarter smallint [not null]
+  day_of_week char(3) [not null]
+  is_weekend boolean [not null]
+  is_festive boolean [not null]
+}
+
+Ref: delivery_partners.store_id > dark_stores.store_id
+Ref: orders.partner_id > delivery_partners.partner_id
+Ref: orders.restaurant_id > restaurants.restaurant_id
+Ref: orders.store_id > dark_stores.store_id
+Ref: orders.user_id > users.user_id
+Ref: order_items.order_id > orders.order_id
+Ref: order_items.sku_id > skus.sku_id
+Ref: events.restaurant_id > restaurants.restaurant_id
+Ref: events.sku_id > skus.sku_id
+Ref: events.store_id > dark_stores.store_id
+Ref: events.user_id > users.user_id
+Ref: inventory_snapshots.sku_id > skus.sku_id
+Ref: inventory_snapshots.store_id > dark_stores.store_id
+Ref: experiments.user_id > users.user_id
+Ref: subscriptions.user_id > users.user_id
+// dim_date joins orders and events by date (order_ts::date = calendar_date); no foreign key.
