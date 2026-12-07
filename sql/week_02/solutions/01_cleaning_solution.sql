@@ -35,10 +35,12 @@ DO $$
 BEGIN
     -- an earlier version made events_clean a plain view; remove it if it is still there
     IF EXISTS (SELECT 1 FROM pg_class WHERE relname = 'events_clean' AND relkind = 'v') THEN
-        DROP VIEW events_clean;
+        DROP VIEW events_clean CASCADE;
     END IF;
 END $$;
-DROP MATERIALIZED VIEW IF EXISTS events_clean;
+-- CASCADE also drops the week 3 dashboard views built on events_clean;
+-- rebuild them afterwards with sql/week_03/04_views.sql.
+DROP MATERIALIZED VIEW IF EXISTS events_clean CASCADE;
 
 CREATE MATERIALIZED VIEW events_clean AS
 SELECT event_id, user_id, session_id, event_name, event_ts, device_os,

@@ -53,6 +53,8 @@ CREATE INDEX idx_events_session     ON events (session_id);
 ANALYZE;
 \echo 'Done. Next: run sql/week_01/03_validation.sql'
 -- Reloading? 01_schema.sql drops the tables, which also drops the week 2 clean
--- views (events_clean, orders_clean, users_clean) and dq_log. Rebuild them with:
+-- views (events_clean, orders_clean, users_clean), dq_log and the week 3
+-- dashboard views. Rebuild them, in this order, with:
 --   psql -U postgres -h localhost -d quickbite -f sql/week_02/solutions/01_cleaning_solution.sql
-\echo 'If you reloaded the data, rebuild the clean views: sql/week_02/solutions/01_cleaning_solution.sql'
+--   psql -U postgres -h localhost -d quickbite -f sql/week_03/04_views.sql
+\echo 'If you reloaded the data, rebuild: sql/week_02/solutions/01_cleaning_solution.sql, then sql/week_03/04_views.sql'

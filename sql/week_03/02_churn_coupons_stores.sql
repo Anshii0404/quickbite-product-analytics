@@ -212,6 +212,25 @@ FROM store
 WHERE orders_per_day < 100;
 
 
+-- H5d. Do stock-outs make users churn? (needs sql/week_03/04_views.sql)
+-- Quick-commerce users with 5+ sessions and 2+ orders, by the share of their
+-- sessions that hit an unavailable item. Read with care: users with high
+-- exposure also order far less, so this cannot separate stock-outs from low
+-- engagement. Settling it needs each order tied to its session, which the
+-- data does not record. Result: no clear link (inconclusive).
+SELECT city_tier,
+       CASE WHEN 1.0 * qc_sessions_with_stock_out / qc_sessions >= 0.15 THEN '3 high (15%+)'
+            WHEN 1.0 * qc_sessions_with_stock_out / qc_sessions >= 0.05 THEN '2 some (5-15%)'
+            ELSE '1 low (under 5%)' END                            AS stock_out_exposure,
+       COUNT(*)                                                     AS users,
+       ROUND(100.0 * AVG(CASE WHEN churned THEN 1.0 ELSE 0 END), 1) AS churn_pct,
+       ROUND(AVG(delivered_orders), 1)                              AS avg_orders
+FROM vw_user_churn
+WHERE churned IS NOT NULL AND qc_sessions >= 5 AND city_tier IS NOT NULL
+GROUP BY 1, 2
+ORDER BY 1, 2;
+
+
 -- =====================================================================
 -- Drill-down. "Quick-commerce orders fell last week: why?"
 -- =====================================================================
