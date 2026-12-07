@@ -13,7 +13,7 @@ Every change follows these steps, in order. Never commit directly on `main`.
 2. **Review:** read every changed file; check paths, numbering, comments and that SQL runs from the project folder.
 3. **Tests:** add or update tests in `tests/test_weekNN_*.py` for what changed (new SQL files get a test that
    runs them; new solutions get a test that checks their results against expected values).
-4. **Run all tests:** `python -m pytest` with `PGPASSWORD` set for the database tests. Every test must pass and
+4. **Run all tests:** `python -m pytest` (the database tests read the password from `pgpass.conf`, see below). Every test must pass and
    none may be skipped for a reason other than a deliberately missing optional input. Report the output.
 5. **Only if everything passes:** merge into `main` with `git merge --no-ff`, push `main`, delete the branch.
    If anything fails, fix it on the branch and repeat steps 2-4. Never push a red build.
@@ -38,12 +38,28 @@ tests/test_week02_*.py
 The user is learning SQL. Questions files contain the questions and empty space for answers; reference solutions
 live in `solutions/` and are not shown unless asked. "Save my work" means: review, test, merge, push (Rule 1).
 
+## Rule 4: update both documents when a week is completed
+
+As soon as a week's work is merged to `main`, update both Claude Docs (links at the top) in the same session,
+without waiting to be asked:
+
+1. **Implementation plan:** tick every finished task (only what is verifiably done), add a "Status: done on
+   <date>" line under the week's heading with the key results (numbers, tests passing), mark anything skipped or
+   on hold and why, and correct paths, numbers or steps that changed.
+2. **Project document:** update the folder layout, checklists and any section the week's results change.
+3. Tell the user what was updated and list anything still open from that week or earlier weeks.
+
+Decided on 7 Dec 2026: the SQL question levels (Levels 1-3 and 5) are on hold until the project is built; drafts
+are on the local branch `parked/week-02-sql-questions`. Focus on building the project.
+
 ## Environment notes
 
 - Windows 11, PowerShell 5.1. Refresh PATH in a new shell:
   `$env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')`
-- PostgreSQL 16 service on localhost:5432, database `quickbite`, user `postgres`. Ask the user for the password;
-  never write it into a file in this repository.
+- PostgreSQL 16 service on localhost:5432, database `quickbite`, user `postgres`. The password is saved by the
+  user in `%APPDATA%\postgresql\pgpass.conf` (outside the repository); psql and the tests read it automatically.
+  Never ask for it in chat or write it into a file in this repository. If it is missing, ask the user to run a
+  script that prompts for it with hidden input and writes that file.
 - Smart App Control is ON and blocks pandas 3.x: keep `pandas==2.2.3` (see requirements.txt). Never suggest
   turning Smart App Control off.
 - `data/*.csv` is git-ignored; rebuild with `python data_generation/generate_data.py` (~30 s, seed fixed).
