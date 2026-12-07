@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Document | Business requirements for the QuickBite Power BI report |
-| Version | 0.1, draft for review, 7 Dec 2026 |
+| Version | 0.2, open questions decided, 7 Dec 2026 |
 | Author | Anshika Jain (Business Analyst) |
 | Status | Mock sign-off pending (section 9) |
 | Data | QuickBite PostgreSQL database, 9 views in `sql/week_03/04_views.sql`; simulated data, Jan-Dec 2026, 10% sample |
@@ -173,17 +173,19 @@ against the database, so this table cannot drift from the data.
 ## 7. Assumptions and constraints
 
 - The data is simulated and sampled at 10%; real-scale figures are 10 times the sampled ones.
-- Efforts in the Fix first table are proposed and to be confirmed with each owner.
+- Efforts in the Fix first table were agreed with each owner in a mock discussion (7 Dec 2026).
 - Power BI Desktop (free) on this laptop; the report is shared as a .pbix file and screenshots, not published to a
   workspace.
 
-## 8. Open questions
+## 8. Decisions on the open questions
 
-| # | Question | Owner | Needed by |
+All three were decided on 7 Dec 2026.
+
+| # | Question | Decision | Decided by |
 | --- | --- | --- | --- |
-| Q1 | Should page 5 show only the recommendation, or both the rule's verdict and the recommendation? (Draft: both.) | Checkout PM | Session 3 |
-| Q2 | Is ₹ lakh the right unit for leadership cards, or ₹ crore at real scale? (Draft: lakh, sampled, with the x10 note.) | Leadership | Session 3 |
-| Q3 | Do the proposed efforts in the Fix first table stand? | Each owner | Session 3 |
+| Q1 | Should page 5 show only the recommendation, or both the rule's verdict and the recommendation? | **Both**, side by side, with one line on why they differ (AC5.2) | Checkout PM (mock) |
+| Q2 | Is ₹ lakh the right unit for leadership cards, or ₹ crore at real scale? | **₹ lakh**, sampled figures, with the "x10 for real scale" note on page 1 | Leadership (mock) |
+| Q3 | Do the proposed efforts in the Fix first table stand? | **Yes**, all four accepted as proposed; the ranking is unchanged | Each owner (mock) |
 
 ## 9. Sign-off (mock)
 
