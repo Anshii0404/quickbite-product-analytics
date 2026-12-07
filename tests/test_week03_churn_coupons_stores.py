@@ -11,8 +11,8 @@ import pytest
 from conftest import SQL
 
 FILE = SQL / "week_03" / "02_churn_coupons_stores.sql"
-BLOCK = re.compile(r"^-- (H\d[a-c]|D\d)\. .*$", flags=re.M)    # "-- H3." alone is a section heading
-LABELS = ["H3a", "H3b", "H3c", "H4a", "H4b", "H5a", "H5b", "H5c", "D1", "D2", "D3", "D4"]
+BLOCK = re.compile(r"^-- (H\d[a-z]|D\d)\. .*$", flags=re.M)    # "-- H3." alone is a section heading
+LABELS = ["H3a", "H3b", "H3c", "H4a", "H4b", "H5a", "H5b", "H5c", "H5d", "D1", "D2", "D3", "D4"]
 
 
 def blocks():
@@ -42,7 +42,7 @@ def test_d4_stock_outs_did_not_rise(results):
     assert rows["21-27 Dec"] <= rows["14-20 Dec"]
 
 
-def test_file_has_header_and_twelve_queries():
+def test_file_has_header_and_thirteen_queries():
     text = FILE.read_text(encoding="utf-8")
     assert text.splitlines()[1].startswith("-- QuickBite: week 3, file 02 - ")
     assert "-f sql/week_03/02_churn_coupons_stores.sql" in text
@@ -106,6 +106,14 @@ def test_h5b_tier2_stores_run_out_about_four_times_as_often(results):
     for name, tier, pct in results["H5b"]:
         oos.setdefault(int(tier), []).append(float(pct))
     assert min(oos[2]) > 2.5 * max(oos[1])
+
+
+def test_h5d_stock_out_exposure_is_confounded_with_engagement(results):
+    rows = {(int(r[0]), r[1][0]): (float(r[3]), float(r[4])) for r in results["H5d"]}
+    assert len(rows) == 6                                  # 2 tiers x 3 exposure levels
+    assert rows[(1, "3")][1] < rows[(1, "1")][1] / 1.5     # high exposure = far fewer orders
+    tier2 = [rows[(2, b)][0] for b in "123"]
+    assert max(tier2) - min(tier2) < 10                    # no steady rise in Tier 2
 
 
 def test_h5c_gap_is_consistent(results):
