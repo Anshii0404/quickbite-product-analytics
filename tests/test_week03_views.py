@@ -16,6 +16,8 @@ VIEWS = {
     "vw_daily_kpis": "v", "vw_city_monthly": "v", "vw_session_funnel": "m", "vw_cohort_retention": "v",
     "vw_user_churn": "m", "vw_order_churn": "m", "vw_store_daily": "v", "vw_store_fill_rate": "v",
     "vw_experiment_results": "m",
+    # week 4: dimensions for the Power BI shared filters
+    "vw_dim_city": "v", "vw_dim_device": "v", "vw_dim_business_line": "v",
 }
 
 
