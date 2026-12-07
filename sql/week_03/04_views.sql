@@ -12,7 +12,8 @@
 --
 --   page 1 Executive KPIs        vw_daily_kpis, vw_city_monthly
 --   page 2 Funnel                vw_session_funnel
---   page 3 Retention             vw_cohort_retention, vw_user_churn
+--   page 3 Retention             vw_cohort_retention, vw_user_churn, vw_order_churn
+--                                (vw_order_churn added in week 4: BRD requirement REQ-1)
 --   page 4 Dark-store economics  vw_store_daily, vw_store_fill_rate
 --   page 5 Experiment readout    vw_experiment_results
 --
@@ -28,7 +29,8 @@ BEGIN
              FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
              WHERE n.nspname = 'public'
                AND c.relname IN ('vw_daily_kpis', 'vw_city_monthly', 'vw_session_funnel', 'vw_cohort_retention',
-                                 'vw_user_churn', 'vw_store_daily', 'vw_store_fill_rate', 'vw_experiment_results')
+                                 'vw_user_churn', 'vw_order_churn', 'vw_store_daily', 'vw_store_fill_rate',
+                                 'vw_experiment_results')
     LOOP
         IF r.relkind = 'm' THEN EXECUTE format('DROP MATERIALIZED VIEW %I CASCADE', r.relname);
         ELSIF r.relkind = 'v' THEN EXECUTE format('DROP VIEW %I CASCADE', r.relname);
@@ -228,6 +230,44 @@ LEFT JOIN o  ON o.user_id = u.user_id
 LEFT JOIN qc q ON q.user_id = u.user_id;
 
 CREATE UNIQUE INDEX ON vw_user_churn (user_id);
+
+
+-- ---------------------------------------------------------------------
+-- 5b. vw_order_churn: chance an order is the user's last, by late
+-- deliveries so far (H3). One row per month, city, device, business line
+-- and late bucket. Orders from a user's 3rd onwards, placed before 1 Dec, so
+-- "last" means the user stopped ordering. Share = SUM(last_orders) /
+-- SUM(orders) under any filter. Per order, not per user: per user, people
+-- with many orders collect more late deliveries but also churn less, which
+-- hides the effect (BRD requirement REQ-1).
+-- MATERIALIZED: the window functions over 577,000 orders took 6.5 s as a view.
+-- ---------------------------------------------------------------------
+CREATE MATERIALIZED VIEW vw_order_churn AS
+WITH o AS (
+    SELECT o.user_id, o.order_ts, o.business_line,
+           CASE WHEN o.is_late THEN 1 ELSE 0 END                                AS late,
+           ROW_NUMBER() OVER (PARTITION BY o.user_id ORDER BY o.order_ts)       AS order_no,
+           LEAD(o.order_ts) OVER (PARTITION BY o.user_id ORDER BY o.order_ts)   AS next_order_ts
+    FROM orders_clean o
+    WHERE o.status = 'delivered'
+),
+c AS (
+    SELECT *, SUM(late) OVER (PARTITION BY user_id ORDER BY order_ts
+                              ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS late_so_far
+    FROM o
+)
+SELECT DATE_TRUNC('month', c.order_ts)::date                                   AS month,
+       u.city,
+       u.city_tier,
+       u.device_os,
+       c.business_line,
+       CASE WHEN c.late_so_far >= 2 THEN '2+' ELSE c.late_so_far::text END     AS late_so_far,
+       COUNT(*)                                                                AS orders,
+       COUNT(*) FILTER (WHERE c.next_order_ts IS NULL)                         AS last_orders
+FROM c
+JOIN users_clean u ON u.user_id = c.user_id
+WHERE c.order_no >= 3 AND c.order_ts < '2026-12-01'
+GROUP BY 1, 2, 3, 4, 5, 6;
 
 
 -- ---------------------------------------------------------------------
