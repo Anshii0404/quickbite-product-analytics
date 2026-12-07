@@ -144,6 +144,58 @@ erDiagram
 - **Week 2 adds clean versions** (`events_clean`, `orders_clean`, `users_clean`) with the same columns, plus the
   `dq_log` table; analysis uses those.
 
+## Design choices (interview talking points)
+
+Each choice below has the reason and its trade-off. In an interview, "what I chose, why, and what it cost" is
+the answer they are listening for.
+
+1. **Facts in the middle, descriptions around them (a star schema).** `orders`, `order_items` and `events` record
+   things that happened; `users`, `restaurants`, `dark_stores`, `skus`, `delivery_partners` and `dim_date` describe
+   them. *Why:* every question is "measure a fact, sliced by a description" (GOV by city, conversion by device), and
+   Power BI is built for exactly this shape. *Trade-off:* some descriptions repeat (a city name is stored on users,
+   restaurants and stores rather than in its own table), accepted because 8 cities never change.
+
+2. **One `orders` table for food and quick commerce.** A `business_line` column says which, and a CHECK rule makes
+   a food order have a restaurant and a quick-commerce order have a dark store, never both. *Why:* company-wide
+   metrics (GOV, monthly transacting users, cross-line customers) become one simple query instead of a UNION of two
+   tables. *Trade-off:* `restaurant_id` and `store_id` are each empty for part of the rows, which the CHECK rule
+   keeps honest.
+
+3. **Order lines in their own table.** One order has many items, so `order_items` holds one row per product line.
+   *Why:* basket and category analysis need the lines. *Trade-off:* `orders.gross_value` repeats the sum of its
+   lines; it is stored on purpose so that GOV questions do not join 1.7M lines each time (deliberate
+   denormalisation).
+
+4. **App behaviour separate from transactions.** `events` (5.1M rows, one per tap) is separate from `orders`
+   (595K, one per purchase), and `session_id` groups the taps of one visit. *Why:* they have different grains: a
+   session can end without an order, and those failed visits are exactly what funnel and checkout analysis
+   needs. *Trade-off:* linking a session to its order is done by user and time, not by a key.
+
+5. **A three-column key on `inventory_snapshots`.** The primary key is (store, product, day), which is the table's
+   grain stated as a rule. *Why:* a second row for the same store, product and day is impossible, so stock-out
+   rates cannot be double-counted. *Interview line:* "the primary key tells you what one row means."
+
+6. **A calendar table, `dim_date`.** One row per day with weekend and festive flags. *Why:* those rules live in one
+   place instead of in every query, and days with zero orders still appear (a plain GROUP BY on orders would hide
+   them). *Trade-off:* it has no foreign key, because orders store a timestamp; join on `order_ts::date`.
+
+7. **Exact types for money, small types for small numbers.** Money is `NUMERIC(10,2)` because floating-point types
+   round (0.1 + 0.2 is not exactly 0.3); small ranges such as minutes or tier use `SMALLINT`; times are `TIMESTAMP`
+   without a time zone because all of QuickBite runs on Indian time.
+
+8. **NULL means something.** An empty `coupon_code` means no coupon; an empty `store_id` on an order means a food
+   order. Real gaps are different: 150 users with no city are a data-quality issue, logged in `dq_log` and shown as
+   Unknown in `users_clean`. *Interview line:* "I separate NULLs that carry meaning from NULLs that are missing data."
+
+9. **Foreign keys and indexes added after loading.** The load script copies about 8.7M rows first, then adds the 15 foreign
+   keys and the indexes. *Why:* checking every row as it arrives is much slower; adding the keys afterwards still
+   proves every link is valid (the load fails if one is not).
+
+10. **Raw data is never edited; cleaning lives in views.** `events_clean`, `orders_clean` and `users_clean` sit on
+    top of the raw tables. *Why:* the original stays available for audit, and every fix is visible as SQL and
+    logged in `dq_log`. `events_clean` is materialized (stored) because removing duplicates from 5.1M rows on
+    every query took 3-10 s; stored, it takes about 0.3 s.
+
 ## Relationships
 
 | From (many) | Column | To (one) | Meaning |
