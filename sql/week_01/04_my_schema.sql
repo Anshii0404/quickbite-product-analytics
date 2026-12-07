@@ -1,5 +1,8 @@
 -- =====================================================================
 -- QuickBite: week 1, file 04 - write the schema yourself (practice)
+-- ON HOLD (decided 7 Dec 2026): optional practice, parked with the SQL
+-- question levels until the project is built. Nothing depends on it; the
+-- design reasoning is in docs/week_01_er_diagram.md, "Design choices".
 -- Write your own CREATE TABLE statements for the 12 tables, then let the
 -- query at the bottom compare them with the reference (01_schema.sql).
 --

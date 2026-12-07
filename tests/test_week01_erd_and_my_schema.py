@@ -46,6 +46,12 @@ def test_dbml_has_every_table_column_and_ref():
     assert refs == set(foreign_keys())
 
 
+def test_design_choices_section():
+    text = (DOCS / "week_01_er_diagram.md").read_text(encoding="utf-8")
+    section = text.split("## Design choices", 1)[1].split("\n## ", 1)[0]
+    assert len(re.findall(r"^\d+\. \*\*", section, flags=re.M)) == 10
+
+
 def test_step_by_step_viewer_has_ten_steps():
     text = (DOCS / "week_01_er_diagram_steps.html").read_text(encoding="utf-8")
     assert text.count('"title":') == 10

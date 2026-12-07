@@ -49,8 +49,9 @@ without waiting to be asked:
 2. **Project document:** update the folder layout, checklists and any section the week's results change.
 3. Tell the user what was updated and list anything still open from that week or earlier weeks.
 
-Decided on 7 Dec 2026: the SQL question levels (Levels 1-3 and 5) are on hold until the project is built; drafts
-are on the local branch `parked/week-02-sql-questions`. Focus on building the project.
+Decided on 7 Dec 2026: the SQL question levels (Levels 1-3 and 5) and the write-your-own-schema practice
+(`sql/week_01/04_my_schema.sql`) are on hold until the project is built; question drafts are on the local branch
+`parked/week-02-sql-questions`. Focus on building the project.
 
 ## Environment notes
 
