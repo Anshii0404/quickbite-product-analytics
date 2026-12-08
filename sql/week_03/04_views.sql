@@ -19,8 +19,10 @@
 --   shared filters (week 4)      vw_dim_city, vw_dim_device, vw_dim_business_line;
 --                                dates use the dim_date table
 --
--- Each view must answer in under 5 seconds. The ones that read the 5M app
--- events are MATERIALIZED (stored), like events_clean; the rest are plain views.
+-- Each view must answer in under 5 seconds. The slow ones (5M app events,
+-- window functions) are MATERIALIZED (stored) as mv_*, like events_clean, and
+-- a plain vw_* view on top passes their rows through: Power BI's PostgreSQL
+-- connector lists only tables and plain views, so it reads every vw_* name.
 -- =====================================================================
 
 -- Start clean: drop any earlier version of the 8 views, plain or materialized.
@@ -32,10 +34,12 @@ BEGIN
              WHERE n.nspname = 'public'
                AND c.relname IN ('vw_daily_kpis', 'vw_city_monthly', 'vw_session_funnel', 'vw_cohort_retention',
                                  'vw_user_churn', 'vw_order_churn', 'vw_store_daily', 'vw_store_fill_rate',
-                                 'vw_experiment_results', 'vw_dim_city', 'vw_dim_device', 'vw_dim_business_line')
+                                 'vw_experiment_results', 'vw_dim_city', 'vw_dim_device', 'vw_dim_business_line',
+                                 'mv_session_funnel', 'mv_user_churn', 'mv_order_churn', 'mv_experiment_results')
     LOOP
-        IF r.relkind = 'm' THEN EXECUTE format('DROP MATERIALIZED VIEW %I CASCADE', r.relname);
-        ELSIF r.relkind = 'v' THEN EXECUTE format('DROP VIEW %I CASCADE', r.relname);
+        -- IF EXISTS: dropping a stored view with CASCADE also drops the plain view on top of it
+        IF r.relkind = 'm' THEN EXECUTE format('DROP MATERIALIZED VIEW IF EXISTS %I CASCADE', r.relname);
+        ELSIF r.relkind = 'v' THEN EXECUTE format('DROP VIEW IF EXISTS %I CASCADE', r.relname);
         END IF;
     END LOOP;
 END $$;
@@ -104,7 +108,7 @@ WINDOW w AS (PARTITION BY city, business_line ORDER BY month);
 -- summed over any filter (all columns are additive session counts).
 -- MATERIALIZED: it reads all 5M events.
 -- ---------------------------------------------------------------------
-CREATE MATERIALIZED VIEW vw_session_funnel AS
+CREATE MATERIALIZED VIEW mv_session_funnel AS
 WITH s AS (
     SELECT session_id,
            MIN(user_id)                                AS user_id,
@@ -137,6 +141,10 @@ SELECT s.session_date,
 FROM s
 JOIN users_clean u ON u.user_id = s.user_id
 GROUP BY 1, 2, 3, 4, 5;
+
+-- The name Power BI reads: its PostgreSQL connector does not list materialized
+-- views, so this plain view passes the stored rows through (no extra cost).
+CREATE VIEW vw_session_funnel AS SELECT * FROM mv_session_funnel;
 
 
 -- ---------------------------------------------------------------------
@@ -187,7 +195,7 @@ LEFT JOIN active a
 -- delivered orders and none in the last 30 days (none on or after 1 Dec).
 -- MATERIALIZED: it reads all 5M events for stock-out exposure.
 -- ---------------------------------------------------------------------
-CREATE MATERIALIZED VIEW vw_user_churn AS
+CREATE MATERIALIZED VIEW mv_user_churn AS
 WITH o AS (
     SELECT o.user_id,
            COUNT(*)                                                                    AS delivered_orders,
@@ -232,7 +240,11 @@ FROM users_clean u
 LEFT JOIN o  ON o.user_id = u.user_id
 LEFT JOIN qc q ON q.user_id = u.user_id;
 
-CREATE UNIQUE INDEX ON vw_user_churn (user_id);
+CREATE UNIQUE INDEX ON mv_user_churn (user_id);
+
+-- The name Power BI reads: its PostgreSQL connector does not list materialized
+-- views, so this plain view passes the stored rows through (no extra cost).
+CREATE VIEW vw_user_churn AS SELECT * FROM mv_user_churn;
 
 
 -- ---------------------------------------------------------------------
@@ -245,7 +257,7 @@ CREATE UNIQUE INDEX ON vw_user_churn (user_id);
 -- hides the effect (BRD requirement REQ-1).
 -- MATERIALIZED: the window functions over 577,000 orders took 6.5 s as a view.
 -- ---------------------------------------------------------------------
-CREATE MATERIALIZED VIEW vw_order_churn AS
+CREATE MATERIALIZED VIEW mv_order_churn AS
 WITH o AS (
     SELECT o.user_id, o.order_ts, o.business_line,
            CASE WHEN o.is_late THEN 1 ELSE 0 END                                AS late,
@@ -271,6 +283,10 @@ FROM c
 JOIN users_clean u ON u.user_id = c.user_id
 WHERE c.order_no >= 3 AND c.order_ts < '2026-12-01'
 GROUP BY 1, 2, 3, 4, 5, 6;
+
+-- The name Power BI reads: its PostgreSQL connector does not list materialized
+-- views, so this plain view passes the stored rows through (no extra cost).
+CREATE VIEW vw_order_churn AS SELECT * FROM mv_order_churn;
 
 
 -- ---------------------------------------------------------------------
@@ -329,7 +345,7 @@ GROUP BY 1, 2, 3, 4, 5;
 -- change is relative (%) except the primary metric, which is in points.
 -- MATERIALIZED: it reads the events of every user in the test.
 -- ---------------------------------------------------------------------
-CREATE MATERIALIZED VIEW vw_experiment_results AS
+CREATE MATERIALIZED VIEW mv_experiment_results AS
 WITH s AS (
     SELECT x.user_id, x.variant, e.session_id,
            BOOL_OR(e.event_name = 'checkout_start')  AS checkout,
@@ -453,6 +469,10 @@ SELECT 'Recommendation', 'decision', 6, NULL, NULL, NULL, NULL, NULL, NULL,
             THEN 'SHIP, and monitor cancellations for 2 weeks' ELSE 'DO NOT SHIP' END
 FROM checks
 ORDER BY sort_order;
+
+-- The name Power BI reads: its PostgreSQL connector does not list materialized
+-- views, so this plain view passes the stored rows through (no extra cost).
+CREATE VIEW vw_experiment_results AS SELECT * FROM mv_experiment_results;
 
 
 -- ---------------------------------------------------------------------
