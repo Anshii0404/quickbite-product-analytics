@@ -72,3 +72,14 @@ def test_ac2_3_android_tier2_is_the_lowest_line_every_week(psql):
         FROM w GROUP BY wk ORDER BY wk""")
     assert len(rows) == 51
     assert min(float(gap) for _, gap in rows) >= 22
+
+
+def test_brd_is_signed_off_before_the_build():
+    """Version 1.0 is the baseline the Power BI report is built and accepted against."""
+    t = text()
+    assert re.search(r"^\| Version \| 1\.0, signed off, 8 Dec 2026", t, flags=re.M)
+    block = t.split("## 9. Sign-off (mock)", 1)[1]
+    rows = [line for line in block.splitlines() if line.startswith("| ") and "---" not in line][1:]
+    assert len(rows) == 6
+    assert all("Approved" in r or "approved" in r for r in rows), rows
+    assert "Pending" not in block
