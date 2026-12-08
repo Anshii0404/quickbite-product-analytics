@@ -3,9 +3,9 @@
 | | |
 | --- | --- |
 | Document | Business requirements for the QuickBite Power BI report |
-| Version | 0.2, open questions decided, 7 Dec 2026 |
+| Version | 1.0, signed off, 8 Dec 2026 (0.2: open questions decided, 7 Dec 2026) |
 | Author | Anshika Jain (Business Analyst) |
-| Status | Mock sign-off pending (section 9) |
+| Status | Approved (mock sign-off, section 9); baseline for the Power BI build |
 | Data | QuickBite PostgreSQL database, 9 views in `sql/week_03/04_views.sql`; simulated data, Jan-Dec 2026, 10% sample |
 
 ## 1. Purpose
@@ -191,9 +191,12 @@ All three were decided on 7 Dec 2026.
 
 | Role | Name | Decision | Date | Comments |
 | --- | --- | --- | --- | --- |
-| Leadership sponsor | (mock) | Pending | | |
-| Checkout Product Manager | (mock) | Pending | | |
-| Head of Growth | (mock) | Pending | | |
-| Delivery Operations lead | (mock) | Pending | | |
-| Head of QC Operations | (mock) | Pending | | |
-| Business Analyst (author) | Anshika Jain | Submitted for review | 7 Dec 2026 | |
+| Leadership sponsor | (mock) | Approved | 8 Dec 2026 | Page 1 cards in ₹ lakh with the x10 note |
+| Checkout Product Manager | (mock) | Approved | 8 Dec 2026 | Page 5 shows both verdicts (AC5.2) |
+| Head of Growth | (mock) | Approved | 8 Dec 2026 | |
+| Delivery Operations lead | (mock) | Approved | 8 Dec 2026 | |
+| Head of QC Operations | (mock) | Approved | 8 Dec 2026 | |
+| Business Analyst (author) | Anshika Jain | Submitted 7 Dec, approved 8 Dec 2026 | 8 Dec 2026 | Reviewed in full; no changes requested |
+
+Signed off on 8 Dec 2026. Any change to scope, KPI definitions or acceptance criteria from here on is a change
+request: record it in a new version line at the top with the date and the reason.
