@@ -40,6 +40,16 @@ def test_guide_lists_25_relationships_over_13_tables():
         assert many in loaded and one in loaded
 
 
+def test_every_loaded_table_is_listed_by_the_power_bi_connector(psql):
+    """The Navigator lists only tables and plain views; a materialized view would be missing (found 8 Dec)."""
+    loaded = [r[1] for r in table_after(GUIDE.read_text(encoding="utf-8"), "| # | Name | Role |")]
+    names = ", ".join(f"'{n}'" for n in loaded)
+    kinds = dict(psql(f"SELECT relname, relkind FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace "
+                      f"WHERE n.nspname = 'public' AND relname IN ({names})"))
+    assert set(kinds) == set(loaded), set(loaded) - set(kinds)
+    assert all(k in ("r", "v") for k in kinds.values()), kinds
+
+
 @pytest.mark.parametrize("rel", relationships(), ids=lambda r: f"{r[0]}.{r[1]}")
 def test_relationship_keys_exist_and_match(psql, rel):
     many, many_col, one, one_col = rel

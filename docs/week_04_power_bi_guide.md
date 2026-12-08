@@ -161,6 +161,6 @@ table above. Then save the file as `dashboard/QuickBite.pbix`.
 | --- | --- |
 | "Could not load the PostgreSQL provider" | Update Power BI Desktop (recent versions include the driver), or install the Npgsql driver it names |
 | Encryption or certificate error | Untick **Encrypt connections** in the login box (Part A, step 4) |
-| A view is missing in the Navigator | Rebuild the views: `psql -U postgres -h localhost -d quickbite -f sql/week_03/04_views.sql` |
+| A view is missing in the Navigator | Rebuild the views: `psql -U postgres -h localhost -d quickbite -f sql/week_03/04_views.sql`, then click the refresh icon at the top of the Navigator. The Navigator lists only tables and plain views, never materialized ones: that is why the 4 slow views are stored as `mv_*` with a plain `vw_*` view on top (found 8 Dec) |
 | A slicer does not filter a visual | That view has no link to the slicer's dimension (Part C), or the slicer was built on a view column instead of the dimension |
 | Numbers changed after a data reload | Run `sql/week_02/solutions/01_cleaning_solution.sql`, then `sql/week_03/04_views.sql`, then **Home → Refresh** |

@@ -12,13 +12,18 @@ import pytest
 from conftest import SQL
 
 FILE = SQL / "week_03" / "04_views.sql"
+# Every vw_* name is a plain view ("v"): Power BI's PostgreSQL connector does not list materialized views.
+# The slow ones read a stored mv_* copy (STORED), which is what keeps them under 5 seconds.
 VIEWS = {
-    "vw_daily_kpis": "v", "vw_city_monthly": "v", "vw_session_funnel": "m", "vw_cohort_retention": "v",
-    "vw_user_churn": "m", "vw_order_churn": "m", "vw_store_daily": "v", "vw_store_fill_rate": "v",
-    "vw_experiment_results": "m",
+    "vw_daily_kpis": "v", "vw_city_monthly": "v", "vw_session_funnel": "v", "vw_cohort_retention": "v",
+    "vw_user_churn": "v", "vw_order_churn": "v", "vw_store_daily": "v", "vw_store_fill_rate": "v",
+    "vw_experiment_results": "v",
     # week 4: dimensions for the Power BI shared filters
     "vw_dim_city": "v", "vw_dim_device": "v", "vw_dim_business_line": "v",
 }
+
+
+STORED = ["mv_session_funnel", "mv_user_churn", "mv_order_churn", "mv_experiment_results"]
 
 
 def one(psql, sql):
@@ -30,11 +35,21 @@ def test_file_header():
     assert text.splitlines()[1].startswith("-- QuickBite: week 3, file 04 - ")
     assert "-f sql/week_03/04_views.sql" in text
     assert set(re.findall(r"CREATE (?:MATERIALIZED )?VIEW (vw_\w+)", text)) == set(VIEWS)
+    assert set(re.findall(r"CREATE MATERIALIZED VIEW (mv_\w+)", text)) == set(STORED)
 
 
 def test_rebuild_script_runs(psql, tmp_path):
     psql(script="SET client_min_messages = warning;\nBEGIN;\n"
                 f"\\o '{(tmp_path / 'out.txt').as_posix()}'\n\\i '{FILE.as_posix()}'\n\\o\nROLLBACK;\n")
+
+
+@pytest.mark.parametrize("stored", STORED)
+def test_slow_views_read_a_stored_copy(psql, stored):
+    view = "vw_" + stored[3:]
+    assert psql(f"SELECT relkind FROM pg_class WHERE relname = '{stored}'") == [["m"]], \
+        f"{stored} missing: run sql/week_03/04_views.sql"
+    (definition,) = psql(f"SELECT regexp_replace(pg_get_viewdef('{view}'::regclass), '\\s+', ' ', 'g')")[0]
+    assert re.search(rf"FROM {stored}\b", definition), f"{view} must read {stored}"
 
 
 @pytest.mark.parametrize("view,kind", VIEWS.items())
