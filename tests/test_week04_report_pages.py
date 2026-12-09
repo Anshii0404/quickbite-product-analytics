@@ -94,3 +94,49 @@ def test_city_filter_check_values(psql):
     text = re.sub(r"\s+", " ", guide())
     assert f"MTU {rows['Mumbai']:,}, WOU {int(wou):,}" in text
     assert sum(rows.values()) == 12790 and "add up to exactly 12,790" in text
+
+
+def page2():
+    text = guide()
+    return text[text.index("## Page 2. Funnel"):]
+
+
+def test_page_2_cards_and_funnel_match_the_database(psql):
+    (opened, viewed, cart, checkout, paid) = [int(x) for x in psql(
+        "SELECT SUM(app_open), SUM(view_item), SUM(add_to_cart), SUM(checkout_start), SUM(payment_success) "
+        "FROM vw_session_funnel")[0]]
+    text = re.sub(r"\s+", " ", page2())
+    indian = f"{opened // 100000},{opened // 1000 % 100:02d},{opened % 1000:03d}"
+    cards = f"{indian} · {100 * cart / viewed:.1f}% · {100 * checkout / cart:.1f}% · {100 * paid / checkout:.1f}%"
+    assert f"No filters: **{cards}**" in text
+    steps = ", ".join(f"{100 * n / opened:.2f}%" for n in (viewed, cart, checkout, paid))
+    assert f"100%, {steps}" in text
+
+
+def test_page_2_matrix_highlights_only_android_tier_2(psql):
+    rows = psql("SELECT device_os, city_tier, 100.0 * SUM(payment_success) / SUM(checkout_start) "
+                "FROM vw_session_funnel GROUP BY 1, 2")
+    below = [(d, t) for d, t, p in rows if float(p) < 70]
+    assert below == [("android", "2")]
+    (check8,) = psql("SELECT ROUND(100.0 * SUM(payment_success) / SUM(checkout_start), 1) FROM vw_session_funnel "
+                     "WHERE device_os = 'android' AND city_tier = 2 AND session_date < '2026-11-23'")[0]
+    assert f"| {check8}%, the one red cell |" in page2()
+
+
+def test_page_2_weekly_trend_gap(psql):
+    (weeks, lowest, gap) = psql("""
+        WITH w AS (SELECT date_trunc('week', session_date)::date wk, device_os || city_tier seg,
+                          100.0 * SUM(payment_success) / SUM(checkout_start) p
+                   FROM vw_session_funnel WHERE city_tier IS NOT NULL GROUP BY 1, 2),
+             x AS (SELECT wk, MAX(p) FILTER (WHERE seg = 'android2') a2, MIN(p) FILTER (WHERE seg <> 'android2') nxt
+                   FROM w WHERE wk BETWEEN '2026-01-05' AND '2026-12-21' GROUP BY wk)
+        SELECT COUNT(*), SUM((a2 < nxt)::int), ROUND(MIN(nxt - a2), 1) FROM x""")[0]
+    assert int(weeks) == int(lowest) == 51
+    assert float(gap) >= 22 and f"at least {gap} points below" in page2()
+
+
+def test_page_2_calculated_column_uses_existing_fields(psql):
+    (formula,) = re.findall(r"^Device and tier = (.+)$", page2(), flags=re.M)
+    for table, column in re.findall(r"(Device|City)\[(\w+)\]", formula):
+        assert psql(f"SELECT 1 FROM information_schema.columns WHERE table_name = '{RENAMED[table]}' "
+                    f"AND column_name = '{column}'"), f"{table}[{column}]"

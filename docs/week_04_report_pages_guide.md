@@ -151,3 +151,78 @@ two sentences from the "So what" column of the findings log."
 Clear City, set the dates back to 01-01-2026 and 31-12-2026, and save (Ctrl+S): the report opens as it was saved.
 
 **Slicer sync** (section 2) is done once pages 2-5 exist, so the five slicers are synced across all pages at once.
+
+## Page 2. Funnel (about 45 minutes)
+
+Right-click the **Executive KPIs** tab → **Duplicate**, and rename the copy **Funnel**. The title, the five slicers
+and the "So what" box come with it; delete the trend chart, the city chart, the Fix first table and the H5 note
+(click a text box once, press Esc so you are not editing its text, then Delete).
+
+### 1. Title
+
+Double-click the title text box and replace the two lines:
+
+- **Where do sessions drop out, and for whom?**
+- *2026, sampled data (10% of users): sessions from the app event log. Every slicer applies to this page.*
+
+### 2. KPI cards
+
+Keep the Card and swap its fields: remove the five page 1 measures (✕ in the Value well) and tick **Sessions
+opened**, **View to cart**, **Cart to checkout**, **Payment conversion** (rename it **Checkout to payment**).
+Callout → Apply settings to → Sessions opened → Value → **Display units: None**. No filters: **11,89,230 · 90.7% ·
+94.9% · 77.1%** (check 7).
+
+### 3. Funnel
+
+**Funnel** visual at x 30, y 400, width 700, height 330. Values, in this order: Sessions opened, Items viewed, Added
+to cart, Checkouts started, Payments. Title **Sessions reaching each step (% of sessions opened)**, subtitle off;
+Visual → Data labels → Label contents **Percent of first**; Colors `#2F5597`. With no filters the steps read 100%,
+75.43%, 68.43%, 64.95%, 50.07%.
+
+### 4. Step conversion matrix (device × city tier)
+
+**Matrix** at x 745, y 400, width 1145, height 330:
+
+- **Rows:** Device[device_label], then City[tier_label] (ticking the tier puts it in Columns: drag it into Rows).
+  Rename them **Device** and **City tier**. Click the **Expand all down one level** icon (the fork) on the visual.
+- **Values:** View to cart, Cart to checkout, Payment conversion.
+- Format: Layout → Matrix layout **Tabular**; Row subtotals **off**; Values, Column and Row headers font 13. Title
+  **Step conversion by device and city tier (%): Android Tier 2 loses sessions at payment**.
+- **Highlight the weak cell:** Cell elements → Series **Payment conversion** → Background color **on** → *fx* →
+  Format style **Rules**: if value ≥ 0 **Number** and < 0.7 **Number** then `#F4B6B6` (light red). Only Android
+  Tier 2 falls below 70%, so it is the one red cell (BRD rule: red only for "significantly worse").
+
+The "Unknown" tier rows are the few sessions whose city was missing in the raw data.
+
+### 5. Weekly trend, one line per device × tier
+
+A legend takes one field, so first add a **calculated column** to the funnel view: in the Data pane right-click
+**vw_session_funnel → New column** and enter
+
+```dax
+Device and tier = RELATED ( Device[device_label] ) & " " & RELATED ( City[tier_label] )
+```
+
+RELATED follows the many-to-one links from session_funnel to Device and City (Part C of the connection guide).
+
+**Line chart** at x 30, y 745, width 1140, height 320:
+
+- **X-axis:** Date[week_start]. **Y-axis:** Payment conversion. **Legend:** vw_session_funnel[Device and tier]
+  (drag it into the Legend well).
+- Filters pane → *Filters on this visual* → Device and tier: tick only **Android Tier 1, Android Tier 2, iOS Tier 1,
+  iOS Tier 2** (the "Unknown" lines are a few hundred sessions a week and jump around).
+- Title **Checkout to payment by week (%), by device and city tier**; subtitle off. Lines → Series: Android Tier 2
+  `#C00000`, the other three `#A6A6A6`.
+
+Android Tier 2 runs at about 55% every week, the other three at about 85%. In late November every line dips, and
+iOS Tier 2 most (to about 73%), during the one-tap checkout test window; page 5 explains the test.
+
+### 6. Check page 2 against the BRD
+
+| AC | How to check | Expected |
+| --- | --- | --- |
+| AC2.1 | No filters: Checkout to payment card | 77.1% |
+| AC2.2 | Device = Android, City tier = Tier 2, dates 01-01-2026 to 22-11-2026: Checkout to payment card, and the matrix cell | 55.0%, the one red cell |
+| AC2.3 | No filters: weekly trend | The red Android Tier-2 line is the lowest in all 51 full weeks (5 Jan-21 Dec starts), at least 22.5 points below the next-lowest |
+
+Clear the slicers, set the dates back to 01-01-2026 and 31-12-2026, and save.
