@@ -114,7 +114,7 @@ def test_measures_script_is_up_to_date_with_the_dax_doc(tmp_path):
     assert out.read_text(encoding="utf-8") == TMDL.read_text(encoding="utf-8"), \
         "run: python dashboard/week_04_make_measures_tmdl.py"
     names = [a or b for a, b in tmdl_measures()]
-    assert len(names) == 37 and len(set(names)) == 37
+    assert len(names) == 44 and len(set(names)) == 44
     text = DAX.read_text(encoding="utf-8")
     for name in names:
         assert re.search(rf"^{re.escape(name)} =", text, flags=re.M), f"{name} not in the DAX doc"
