@@ -72,7 +72,7 @@ def dax_column_refs():
 
 def test_dax_file_has_the_brd_kpis():
     text = DAX.read_text(encoding="utf-8")
-    for measure in ["GOV", "Delivered orders", "AOV", "Ordering users", "WOU (latest full week)", "Payment conversion",
+    for measure in ["GOV (Rs)", "Delivered orders", "AOV (Rs)", "Ordering users", "WOU (latest full week)", "Payment conversion",
                     "Cohort retention", "D7 retention", "D30 retention", "Churn rate", "Chance an order is the last",
                     "Orders per store per day", "Fill rate", "Contribution per order", "Primary lift (pts)",
                     "Decision by rule", "Recommendation"]:
@@ -89,7 +89,53 @@ def test_dax_columns_exist(psql, ref):
 
 def test_guide_checks_repeat_the_brd_reference_values():
     brd = {r[0]: r[3] for r in table_after(BRD.read_text(encoding="utf-8"), "| Check | AC | Measure |")}
+    measures = {a or b for a, b in tmdl_measures()}
     for check, measure, filt, expected in table_after(GUIDE.read_text(encoding="utf-8"), "| BRD check | Measure |"):
+        assert measure in measures, f"check {check}: no measure named {measure!r}"
         want = brd[check].replace(",", "")
         got = expected.replace(",", "").rstrip("%")
         assert float(got) == pytest.approx(float(want)), f"check {check}: guide {expected}, BRD {brd[check]}"
+
+
+TMDL = ROOT / "dashboard" / "week_04_measures.tmdl"
+MAKER = ROOT / "dashboard" / "week_04_make_measures_tmdl.py"
+
+
+def tmdl_measures():
+    return re.findall(r"^\t\tmeasure (?:'((?:[^']|'')+)'|(\w+)) =", TMDL.read_text(encoding="utf-8"), flags=re.M)
+
+
+def test_measures_script_is_up_to_date_with_the_dax_doc(tmp_path):
+    """The TMDL script pasted into Power BI is generated from the doc: regenerate it after editing the doc."""
+    import subprocess
+    import sys
+    out = tmp_path / "measures.tmdl"
+    subprocess.run([sys.executable, str(MAKER), str(ROOT), str(out)], check=True, capture_output=True)
+    assert out.read_text(encoding="utf-8") == TMDL.read_text(encoding="utf-8"), \
+        "run: python dashboard/week_04_make_measures_tmdl.py"
+    names = [a or b for a, b in tmdl_measures()]
+    assert len(names) == 37 and len(set(names)) == 37
+    text = DAX.read_text(encoding="utf-8")
+    for name in names:
+        assert re.search(rf"^{re.escape(name)} =", text, flags=re.M), f"{name} not in the DAX doc"
+
+
+def test_no_measure_shares_a_name_with_a_column(psql):
+    """Power BI refuses a measure named like any column, ignoring case (GOV vs gov, found 9 Dec)."""
+    loaded = [r[1] for r in table_after(GUIDE.read_text(encoding="utf-8"), "| # | Name | Role |")]
+    names = ", ".join(f"'{n}'" for n in loaded)
+    columns = {r[0].lower() for r in psql(f"SELECT DISTINCT column_name FROM information_schema.columns "
+                                          f"WHERE table_schema = 'public' AND table_name IN ({names})")}
+    columns |= {"rank", "fix", "owner", "gov at stake (₹ lakh a month)", "effort", "score"}   # Fix first
+    clashes = [a or b for a, b in tmdl_measures() if (a or b).lower() in columns]
+    assert not clashes, clashes
+
+
+def test_model_check_query_uses_existing_measures():
+    """dashboard/week_04_model_checks.dax runs the Part F checks in DAX query view: every [measure] must exist."""
+    text = (ROOT / "dashboard" / "week_04_model_checks.dax").read_text(encoding="utf-8")
+    measures = {a or b for a, b in tmdl_measures()}
+    used = set(re.findall(r"(?<![\w'\]])\[([^\]]+)\]", text))
+    assert used and used <= measures, used - measures
+    checks = re.findall(r'^    "(\d+) ', text, flags=re.M)
+    assert checks == [r[0] for r in table_after(GUIDE.read_text(encoding="utf-8"), "| BRD check | Measure |")]
