@@ -226,3 +226,59 @@ iOS Tier 2 most (to about 73%), during the one-tap checkout test window; page 5 
 | AC2.3 | No filters: weekly trend | The red Android Tier-2 line is the lowest in all 51 full weeks (5 Jan-21 Dec starts), at least 22.5 points below the next-lowest |
 
 Clear the slicers, set the dates back to 01-01-2026 and 31-12-2026, and save.
+
+## Page 3. Retention (about 45 minutes)
+
+Duplicate the **Funnel** page, rename it **Retention**, and delete the funnel, the matrix and the trend chart.
+
+### 1. Title and page filter
+
+- **Which users keep ordering, and what makes them stop?**
+- *Users who signed up 1 Jan-30 Nov 2026 (page filter: everyone has had 30 days to come back). Sampled data (10% of
+  users).*
+
+**Page filter:** Filters pane → drag vw_user_churn[signup_date] into *Filters on this page* → Filter type **Advanced
+filtering** → *is on or after* 01-01-2026 **And** *is before* 01-12-2026 → Apply filter. Without it, D30 counts the
+2025 signups and the December signups who have not had 30 days yet (Instagram D30 would read 19.2%, not 29.6%). The
+filter only touches vw_user_churn: the cohort heatmap and the late-delivery chart keep every order.
+
+### 2. KPI cards
+
+Swap the Card's fields for **D7 retention, D30 retention, Churn rate, Chance an order is the last**. With the page
+filter and no slicers: **60.1% · 46.6% · 44.0% · 3.21%**.
+
+### 3. Cohort heatmap
+
+**Matrix** at x 30, y 400, width 1140, height 470:
+
+- **Rows:** vw_cohort_retention[signup_week]. **Columns:** vw_cohort_retention[week_number]. A number column
+  does not drag into Columns from the Data pane: right-click it → *Add to field well* (it lands in Values), then
+  drag the chip from Values up to Columns. **Values:** Cohort retention.
+- Visual filter on week_number: Advanced, *is less than* 13 (weeks 0-12).
+- Column subtotals and Row subtotals **off**. Title **Cohort retention: % of each signup week still ordering N
+  weeks later (colour fixed 0-100%)**.
+- Cell elements → Background color **on** → *fx* → Gradient; Minimum **Custom 0**, white; Maximum **Custom 1**,
+  `#2F5597`. Fixed ends (not lowest and highest value) keep colours comparable under any filter (AC3.2).
+
+Week 0 is about 51% in every cohort (the signup week itself), then about 25-30% from week 2 on.
+
+### 4. D7 and D30 retention by channel
+
+**Clustered bar chart** at x 1185, y 400, width 705, height 330: Y-axis vw_user_churn[acquisition_channel], X-axis
+D7 retention and D30 retention. Title **D7 and D30 retention by acquisition channel (%)**, subtitle off, data labels
+on; Bars → Series D7 `#A6A6A6`, D30 `#2F5597`. Set the size before the position (a position that would push the chart
+off the page is cut back).
+
+### 5. Chance an order is the last, by late deliveries
+
+**Clustered bar chart** at x 30, y 885, width 1140, height 180: Y-axis vw_order_churn[late_so_far], X-axis Chance an
+order is the last. More options (…) → Sort by → late_so_far, then Sort ascending (0, 1, 2+). Title **Chance an
+order is the user's last (%), by late deliveries so far**, subtitle off, data labels on, bars `#2F5597`.
+
+### 6. Check page 3 against the BRD
+
+| AC | How to check | Expected |
+| --- | --- | --- |
+| AC3.1 | Channel chart, D30 bars (page filter on, no slicers) | referral 67.2%, instagram 29.6% |
+| AC3.2 | Heatmap colour scale | Minimum 0 and maximum 1, not lowest/highest value |
+| AC3.3 | Late-delivery chart | 0: 1.98%, 1: 1.91% (1.94% together), 2+: 4.87% |
