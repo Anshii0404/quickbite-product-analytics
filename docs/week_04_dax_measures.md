@@ -64,6 +64,76 @@ Format: whole number. The North Star card. The data ends on Thursday 31 Dec, so 
 Check 5: 6,525.
 
 ```dax
+WOU vs 4 weeks before % =
+VAR LastDay = MAX ( vw_daily_kpis[order_date] )
+VAR LastFullWeek =
+    CALCULATE (
+        MAX ( vw_daily_kpis[week_start] ),
+        vw_daily_kpis[week_start] <= LastDay - 6
+    )
+VAR ThisWeek = CALCULATE ( [Ordering users], vw_daily_kpis[week_start] = LastFullWeek )
+VAR MonthBefore =
+    CALCULATE (
+        [Ordering users],
+        REMOVEFILTERS ( 'Date' ),
+        vw_daily_kpis[week_start] = LastFullWeek - 28
+    )
+RETURN DIVIDE ( ThisWeek - MonthBefore, MonthBefore )
+```
+Format: percentage, 1 place. The month-over-month label on the WOU card: the latest full week against the same
+week 4 weeks earlier (21 Dec: 6,525 against 6,666 on 23 Nov, **-2.1%**).
+
+### Latest month, for the page 1 cards
+
+The year cards (GOV, delivered orders, AOV) show whatever dates the slicer selects; their month-over-month label
+compares the **latest month in the selection** with the month before it. `REMOVEFILTERS ( 'Date' )` lets the month
+before count even when the slicer starts later. With no filter the latest month is December 2026 (a full month: the
+data ends on 31 Dec).
+
+```dax
+MTU (latest month) =
+VAR LatestMonth = MAX ( vw_daily_kpis[month] )
+RETURN
+    CALCULATE ( [Ordering users], REMOVEFILTERS ( 'Date' ), vw_daily_kpis[month] = LatestMonth )
+```
+Format: whole number. The MTU card: 12,685 for December; 12,790 with the date slicer set to November (check 4).
+
+```dax
+GOV MoM % (latest month) =
+VAR LatestMonth = MAX ( vw_daily_kpis[month] )
+VAR ThisMonth = CALCULATE ( [GOV (Rs)], REMOVEFILTERS ( 'Date' ), vw_daily_kpis[month] = LatestMonth )
+VAR MonthBefore = CALCULATE ( [GOV (Rs)], REMOVEFILTERS ( 'Date' ), vw_daily_kpis[month] = EDATE ( LatestMonth, -1 ) )
+RETURN DIVIDE ( ThisMonth - MonthBefore, MonthBefore )
+```
+Format: percentage, 1 place. December against November: **-8.1%**.
+
+```dax
+Orders MoM % (latest month) =
+VAR LatestMonth = MAX ( vw_daily_kpis[month] )
+VAR ThisMonth = CALCULATE ( [Delivered orders], REMOVEFILTERS ( 'Date' ), vw_daily_kpis[month] = LatestMonth )
+VAR MonthBefore = CALCULATE ( [Delivered orders], REMOVEFILTERS ( 'Date' ), vw_daily_kpis[month] = EDATE ( LatestMonth, -1 ) )
+RETURN DIVIDE ( ThisMonth - MonthBefore, MonthBefore )
+```
+Format: percentage, 1 place. December against November: **-8.9%**.
+
+```dax
+AOV MoM % (latest month) =
+VAR LatestMonth = MAX ( vw_daily_kpis[month] )
+VAR ThisMonth = CALCULATE ( [AOV (Rs)], REMOVEFILTERS ( 'Date' ), vw_daily_kpis[month] = LatestMonth )
+VAR MonthBefore = CALCULATE ( [AOV (Rs)], REMOVEFILTERS ( 'Date' ), vw_daily_kpis[month] = EDATE ( LatestMonth, -1 ) )
+RETURN DIVIDE ( ThisMonth - MonthBefore, MonthBefore )
+```
+Format: percentage, 1 place. December against November: **+0.9%**.
+
+```dax
+MTU MoM % (latest month) =
+VAR LatestMonth = MAX ( vw_daily_kpis[month] )
+VAR MonthBefore = CALCULATE ( [Ordering users], REMOVEFILTERS ( 'Date' ), vw_daily_kpis[month] = EDATE ( LatestMonth, -1 ) )
+RETURN DIVIDE ( [MTU (latest month)] - MonthBefore, MonthBefore )
+```
+Format: percentage, 1 place. December against November: **-0.8%**.
+
+```dax
 GOV MoM % =
 VAR ThisMonth = [GOV (Rs)]
 VAR LastMonth = CALCULATE ( [GOV (Rs)], DATEADD ( 'Date'[calendar_date], -1, MONTH ) )
@@ -109,7 +179,13 @@ Format: percentage, 1 place.
 ```dax
 City GOV = SUM ( vw_city_monthly[gov] )
 ```
-Format: whole number. For the city bar chart, sorted descending. Check 6: Mumbai first.
+Format: whole number. Check 6: Mumbai first.
+
+```dax
+City GOV (Rs lakh) = DIVIDE ( [City GOV], 100000 )
+```
+Format: decimal, 1 place. The city bar chart, sorted descending: money in ₹ lakh, like the cards (Power BI's
+display units stop at thousands and millions). Mumbai 902.6, Bengaluru 896.2.
 
 ## Page 2. Funnel (home table: vw_session_funnel)
 

@@ -138,14 +138,15 @@ It has no relationships: it is a fixed list, not filtered by the slicers.
 
 ## Part E. Paste the measures (20 minutes)
 
-All 37 measures go in at once as a script, with their home tables and formats:
+All the measures go in at once as a script, with their home tables and formats (37 in session 2; session 3 adds 7
+for page 1, see `docs/week_04_report_pages_guide.md`):
 
 1. Open **TMDL view** (the last icon on the left). Close the welcome tips.
 2. Open `dashboard/week_04_measures.tmdl` in a text editor, copy all of it, and in TMDL view select all (Ctrl+A)
    and paste (Ctrl+V).
 3. Ignore the "Cannot find name '[GOV (Rs)]'" problems: they name measures this same script creates.
 4. Click **Apply**. The Output tab says "Successfully applied TMDL script" and the Data pane (Model tab) shows
-   **Measures (37)**. Save.
+   **Measures (37)** (44 once the session 3 measures are in). Save.
 
 The script is generated from `docs/week_04_dax_measures.md` (`python dashboard/week_04_make_measures_tmdl.py`), so
 the doc stays the one place to read or change a formula. A measure may not share a name with any column, case

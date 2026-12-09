@@ -1,0 +1,153 @@
+# QuickBite Power BI: build the report pages (week 4, session 3)
+
+This guide builds the 5 pages the BRD specifies (`docs/week_04_dashboard_brd.md`, section 5) on the model from
+session 2 (`docs/week_04_power_bi_guide.md`). Open `dashboard/QuickBite.pbix` and go to **Report view** (the first
+icon on the left).
+
+## Before you start: the page 1 card measures
+
+Session 3 adds 7 measures for page 1 (`docs/week_04_dax_measures.md`): the 6 card measures ("WOU vs 4 weeks before
+%" and "Latest month, for the page 1 cards") and **City GOV (Rs lakh)** for the city chart. Load them the same way as
+in session 2, Part E: in **TMDL view**, select all, paste the whole of `dashboard/week_04_measures.tmdl`, **Apply**.
+`createOrReplace` replaces the 37 measures already there and adds the new ones: the Data pane then shows
+**Measures (44)**.
+
+## Page layout rules (every page)
+
+The canvas is **1920 × 1080** (Format page → Canvas settings: 16:9, the default in current Power BI Desktop). Set a
+visual's exact place in **Format → General → Properties → Size** and **Position**; margins are 30 on each side.
+
+| Band | Top (y) | Height | What goes there |
+| --- | --- | --- | --- |
+| Title | 15 | 75 | The page's question as a text box, 20 pt bold; units and notes in 10 pt beneath |
+| Slicers | 100 | 110 (date), 70 (dropdowns) | Date, City, City tier, Business line, Device; 345 wide each, at x 30, 408, 786, 1164, 1542 |
+| Cards | 225 | 160 | KPI cards |
+| Detail | 400 | 330 | The two main charts: x 30, width 1140, and x 1185, width 705 |
+| Bottom | 745 | 320 | Tables, notes and the "So what" box (same two columns) |
+
+- **Slicers come from the dimension tables** (Date, City, Business line, Device), never from a view's own column,
+  so one slicer filters every visual on the page.
+- **Colours:** accent `#2F5597` (dark blue) for what the page is about, grey `#A6A6A6` for the rest, red `#C00000`
+  only for "below break-even" and "significantly worse" (BRD section 4).
+- **"So what" box:** a text box with a light grey border. The two sentences are yours to write, from the "So what"
+  column of `docs/week_03_findings_log.md`; until then it reads "So what: to be written".
+
+## Page 1. Executive KPIs (about 45 minutes)
+
+Rename the page (double-click its tab at the bottom) to **Executive KPIs**.
+
+### 1. Title and note
+
+**Insert → Text box** at x 30, y 15, width 1860, height 75. Click inside the box before typing:
+
+- Line 1, 20 pt bold: **Is QuickBite growing, and what should we fix first?**
+- Line 2, 10 pt grey: *2026, sampled data (10% of users): multiply ₹ and counts by 10 for real scale. Money in ₹
+  lakh.*
+
+The x10 note appears on this page only (BRD decision Q2).
+
+### 2. Slicers
+
+Five **Slicer** visuals in the slicer band. Build the City one first, then copy and paste it (Ctrl+C, Ctrl+V) for
+the other dropdowns: in the copy, remove the field (✕ in the Field well), tick the new one, and move it.
+
+| Slicer | Field | Style (Format → Visual → Slicer settings → Options) |
+| --- | --- | --- |
+| Date | Date[calendar_date] | **Between** (a new slicer starts as "Date Picker", which shows no dates) |
+| City | City[city] | Dropdown |
+| City tier | City[tier_label] | Dropdown |
+| Business line | Business line[business_line_label] | Dropdown |
+| Device | Device[device_label] | Dropdown |
+
+Rename each slicer's heading by double-clicking the field in the **Field** well (calendar_date → Date, city →
+City, tier_label → City tier, and so on); wait a second after each rename before the next click.
+
+**Sync them to every page:** select a slicer → **View → Sync slicers** → tick *Sync* and *Visible* for all pages.
+Do this after the other pages exist, or tick them then. The device slicer does not reach the city ranking
+(vw_city_monthly has no device); the note under that chart says so.
+
+### 3. KPI cards (one Card visual, 5 callouts)
+
+**Card** (the "123" icon, the new card) at x 30, y 225, width 1860, height 160. Tick these measures (search the Data
+pane by name) so they land in **Value** in this order:
+
+| Callout | Measure | Rename the field to (double-click it in the Data well) | Reference label: measure | Label title |
+| --- | --- | --- | --- | --- |
+| 1 | WOU (latest full week) | WOU, latest full week | WOU vs 4 weeks before % | vs 4 weeks before |
+| 2 | GOV (Rs lakh) | GOV (₹ lakh) | GOV MoM % (latest month) | Latest month vs month before |
+| 3 | Delivered orders | Delivered orders | Orders MoM % (latest month) | Latest month vs month before |
+| 4 | AOV (Rs) | AOV (₹) | AOV MoM % (latest month) | Latest month vs month before |
+| 5 | MTU (latest month) | MTU, latest month | MTU MoM % (latest month) | vs month before |
+
+Reference labels: **Format → Visual → Reference labels**, pick the card under *Apply settings to → Cards*, then
+**+ Add data** and search for the measure. The label shows the measure's name, which says what it compares.
+
+Display units: **Format → Visual → Callout → Apply settings to → Cards**: pick one card at a time (the option is
+hidden while "All" is selected), then **Value → Display units: None**, so 6,525 is not shown as 7K. Do it for WOU,
+GOV, Delivered orders and MTU. With the Indian locale, Power BI groups digits the Indian way: 5,77,610.
+
+With no filters the cards read **6,525 · 3,056.2 · 577,610 · 529.1 · 12,685**, and the labels **-2.1% · -8.1% ·
+-8.9% · +0.9% · -0.8%** (December against November; the week of 21 Dec against 23 Nov). Power BI shows the
+rise as 0.9%, without the plus sign.
+
+### 4. GOV trend by week, by business line
+
+**Line chart** at x 30, y 400, width 1140, height 330:
+
+- **X-axis:** Date[week_start] (Date is marked as a date table, so there is no date hierarchy: one point a week).
+- **Y-axis:** GOV (Rs lakh). **Legend:** Business line[business_line_label] (drag it from the Data pane into the
+  Legend well; ticking it would put it on the axis).
+- Title (General → Title → Text): **GOV by week (₹ lakh), by business line**; turn **Subtitle** off.
+- Colours (Visual → Lines → Apply settings to → Series, then Color → More colors → Hex): Quick commerce
+  `#2F5597`, Food delivery `#A6A6A6`. Quick commerce is the accent: it is the larger line (₹1,748 lakh against
+  ₹1,308 lakh for the year) and steps up in July, when the 4 Tier-2 dark stores opened.
+
+The first and last points are part weeks (the data runs Thursday 1 Jan to Thursday 31 Dec), so they dip.
+
+### 5. City ranking by GOV
+
+**Clustered bar chart** at x 1185, y 400, width 705, height 330:
+
+- **Y-axis:** City[city]. **X-axis:** City GOV (Rs lakh). It sorts by the value, descending, on its own (check:
+  **More options (…) → Sort axis**).
+- Title: **GOV by city (₹ lakh)**; Subtitle off. Bars (Visual → Bars → Color) `#2F5597`; **Data labels** on.
+- Small text box beneath (10 pt grey): *Device slicer does not apply (city figures have no device).*
+
+Mumbai is first (check 6), just ahead of Bengaluru (902.6 against 896.2). "Unknown" is the few orders whose city was missing in the
+raw data (week 2 cleaning).
+
+### 6. Fix first table and the H5 note
+
+**Table** at x 30, y 745, width 1140, height 275. Tick, in this order, from the **Fix first** table: Rank, Fix,
+Owner, GOV at stake (₹ lakh a month), Effort. Power BI sums the two number columns ("Sum of Rank", plus a total
+row): in the Columns well, open the arrow on each and choose **Don't summarize**. The rows then sort by Rank.
+Format: General → Title **on**, text **Fix first: ranked by GOV at stake ÷ effort (₹ lakh a month, sample)**;
+Visual → Values → font 14; Column headers → font Segoe UI Semibold, 13.
+
+Text box beneath at x 30, y 1020, width 1140, height 55 (12 pt). Set the position before the width: a width that
+would run past the page edge is cut back.
+
+*Separate decision, not ranked: the 4 Tier-2 dark stores run at about half of break-even (₹42.6 lakh a month
+short). Proposed: pause new Tier-2 openings and bring their fill rate to Tier-1 levels before deciding (Head of QC
+Ops).*
+
+### 7. "So what" box
+
+Text box at x 1185, y 745, width 705, height 320, 14 pt, border on (Format → General → Effects → Visual border):
+**So what** in bold, then your two sentences from the findings log. Until you write them it says "To be written:
+two sentences from the "So what" column of the findings log."
+
+### 8. Check page 1 against the BRD
+
+| AC | How to check | Expected |
+| --- | --- | --- |
+| AC1.1 | No filters: Delivered orders, GOV and AOV cards | 577,610 · ₹3,056.2 lakh (305,621,355) · 529.1 |
+| AC1.2 | Date slicer 1-30 Nov (type the dates, then Tab): MTU card | 12,790 (also 48,464 orders; WOU 6,666, the week of 23 Nov) |
+| AC1.2 | No filters: WOU card | 6,525 |
+| AC1.2 | Keep 1-30 Nov, add City = Mumbai: MTU and WOU are Mumbai's own distinct users, not a share of a sum | MTU 2,581, WOU 1,490; the 9 cities' MTU add up to exactly 12,790 (each user has one city) |
+| AC1.3 | City ranking, no filters | Mumbai first |
+| AC1.4 | Fix first table | Ranks 1-4 in the findings log order, the H5 note beneath |
+
+Clear City, set the dates back to 01-01-2026 and 31-12-2026, and save (Ctrl+S): the report opens as it was saved.
+
+**Slicer sync** (section 2) is done once pages 2-5 exist, so the five slicers are synced across all pages at once.
