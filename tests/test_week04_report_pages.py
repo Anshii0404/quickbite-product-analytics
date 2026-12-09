@@ -140,3 +140,39 @@ def test_page_2_calculated_column_uses_existing_fields(psql):
     for table, column in re.findall(r"(Device|City)\[(\w+)\]", formula):
         assert psql(f"SELECT 1 FROM information_schema.columns WHERE table_name = '{RENAMED[table]}' "
                     f"AND column_name = '{column}'"), f"{table}[{column}]"
+
+
+def page3():
+    text = guide()
+    return text[text.index("## Page 3. Retention"):]
+
+
+JAN_NOV = "signup_date >= '2026-01-01' AND signup_date < '2026-12-01'"
+
+
+def test_page_3_cards_match_the_database(psql):
+    (d7, d30, churn) = [float(x) for x in psql(
+        f"SELECT 100.0 * AVG(d7_retained::int), 100.0 * AVG(d30_retained::int), "
+        f"100.0 * SUM(churned::int) / COUNT(churned) FROM vw_user_churn WHERE {JAN_NOV}")[0]]
+    (last,) = [float(x) for x in psql("SELECT 100.0 * SUM(last_orders) / SUM(orders) FROM vw_order_churn")[0]]
+    assert f"**{d7:.1f}% · {d30:.1f}% · {churn:.1f}% · {last:.2f}%**" in re.sub(r"\s+", " ", page3())
+
+
+def test_page_3_channel_and_late_delivery_values(psql):
+    d30 = dict((c, float(v)) for c, v in psql(
+        f"SELECT acquisition_channel, ROUND(100.0 * AVG(d30_retained::int), 1) FROM vw_user_churn WHERE {JAN_NOV} "
+        "GROUP BY 1"))
+    assert f"referral {d30['referral']}%, instagram {d30['instagram']}%" in page3()
+    late = dict((k, float(v)) for k, v in psql(
+        "SELECT late_so_far, ROUND(100.0 * SUM(last_orders) / SUM(orders), 2) FROM vw_order_churn GROUP BY 1"))
+    (low,) = psql("SELECT ROUND(100.0 * SUM(last_orders) / SUM(orders), 2) FROM vw_order_churn "
+                  "WHERE late_so_far IN ('0', '1')")[0]
+    assert f"0: {late['0']}%, 1: {late['1']}% ({low}% together), 2+: {late['2+']}%" in page3()
+    (unfiltered,) = psql("SELECT ROUND(100.0 * AVG(d30_retained::int), 1) FROM vw_user_churn "
+                         "WHERE acquisition_channel = 'instagram'")[0]
+    assert f"Instagram D30 would read {unfiltered}%" in page3()
+
+
+def test_page_3_heatmap_week_range(psql):
+    (top,) = psql("SELECT MAX(week_number) FROM vw_cohort_retention")[0]
+    assert int(top) > 12 and "*is less than* 13 (weeks 0-12)" in page3()
