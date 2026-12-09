@@ -64,6 +64,9 @@ Transform data):
 
 Loading takes about a minute. Then in the **Data** pane (right) you see 13 tables.
 
+Power BI names each table after its schema, for example `public vw_daily_kpis`: remove the `public ` prefix from
+all 13 (select the table, then edit the **Name** box under **Table tools**). The measures use the plain names.
+
 **Name the dimensions simply** (right-click → Rename): `dim_date` → **Date**, `vw_dim_city` → **City**,
 `vw_dim_device` → **Device**, `vw_dim_business_line` → **Business line**. The measures file uses these names.
 
@@ -72,10 +75,12 @@ turns on time intelligence (month-over-month measures).
 
 ## Part C. Build the relationships (20 minutes)
 
-Open **Model view** (the third icon on the left). Power BI may have guessed some links: delete any it made
-(select the line → Delete), then create these. To add one: **Home → Manage relationships → New**, pick the two
-tables and columns, **Cardinality: Many to one**, **Cross filter direction: Single**, tick **Make this
-relationship active**, OK.
+Open **Model view** (the third icon on the left), then **Home → Manage relationships**. Power BI links columns
+that share a name when it loads tables: keep the 17 City, Device and Business line links it makes (#9-25 below),
+and delete the one between `vw_daily_kpis[user_id]` and `vw_user_churn[user_id]` (two fact tables must not filter
+each other). Then add the 8 Date links (#1-8): **New relationship**, pick the view and click its date column, pick
+**Date** and click `calendar_date`. Check **Cardinality: Many to one**, **Cross filter direction: Single**,
+**Make this relationship active**, then **Save**.
 
 | # | From (many) | Column | To (one) | Column |
 | --- | --- | --- | --- | --- |
@@ -133,8 +138,19 @@ It has no relationships: it is a fixed list, not filtered by the slicers.
 
 ## Part E. Paste the measures (20 minutes)
 
-Follow `docs/week_04_dax_measures.md`: for each measure, select its **home table** in the Data pane → **New
-measure** → paste → Enter → set the format it lists.
+All 37 measures go in at once as a script, with their home tables and formats:
+
+1. Open **TMDL view** (the last icon on the left). Close the welcome tips.
+2. Open `dashboard/week_04_measures.tmdl` in a text editor, copy all of it, and in TMDL view select all (Ctrl+A)
+   and paste (Ctrl+V).
+3. Ignore the "Cannot find name '[GOV (Rs)]'" problems: they name measures this same script creates.
+4. Click **Apply**. The Output tab says "Successfully applied TMDL script" and the Data pane (Model tab) shows
+   **Measures (37)**. Save.
+
+The script is generated from `docs/week_04_dax_measures.md` (`python dashboard/week_04_make_measures_tmdl.py`), so
+the doc stays the one place to read or change a formula. A measure may not share a name with any column, case
+ignored: that is why GOV and AOV are named **GOV (Rs)** and **AOV (Rs)** (otherwise Apply fails with "a column with
+the same name already exists").
 
 ## Part F. Check the numbers against the BRD (15 minutes)
 
@@ -144,8 +160,8 @@ must show the value in the BRD's section 6 (the reference values, tested against
 | BRD check | Measure | Filter | Expected |
 | --- | --- | --- | --- |
 | 1 | Delivered orders | none | 577,610 |
-| 2 | GOV | none | 305,621,355 |
-| 3 | AOV | none | 529.1 |
+| 2 | GOV (Rs) | none | 305,621,355 |
+| 3 | AOV (Rs) | none | 529.1 |
 | 4 | Ordering users | Date: 1-30 Nov 2026 | 12,790 |
 | 7 | Payment conversion | none | 77.1% |
 | 8 | Payment conversion | Device: Android; City tier: Tier 2; Date: 1 Jan-22 Nov | 55.0% |

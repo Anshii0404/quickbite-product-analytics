@@ -1,0 +1,179 @@
+createOrReplace
+
+	ref table vw_daily_kpis
+
+		measure 'GOV (Rs)' = SUM ( vw_daily_kpis[gov] )
+			formatString: #,0
+
+		measure 'GOV (Rs lakh)' = DIVIDE ( [GOV (Rs)], 100000 )
+			formatString: #,0.0
+
+		measure 'Delivered orders' = SUM ( vw_daily_kpis[delivered_orders] )
+			formatString: #,0
+
+		measure 'AOV (Rs)' = DIVIDE ( [GOV (Rs)], [Delivered orders] )
+			formatString: #,0.0
+
+		measure 'Ordering users' =
+				CALCULATE (
+					DISTINCTCOUNT ( vw_daily_kpis[user_id] ),
+					vw_daily_kpis[delivered_orders] > 0
+				)
+			formatString: #,0
+
+		measure 'WOU (latest full week)' =
+				VAR LastDay = MAX ( vw_daily_kpis[order_date] )
+				VAR LastFullWeek =
+					CALCULATE (
+						MAX ( vw_daily_kpis[week_start] ),
+						vw_daily_kpis[week_start] <= LastDay - 6
+					)
+				RETURN
+					CALCULATE ( [Ordering users], vw_daily_kpis[week_start] = LastFullWeek )
+			formatString: #,0
+
+		measure 'GOV MoM %' =
+				VAR ThisMonth = [GOV (Rs)]
+				VAR LastMonth = CALCULATE ( [GOV (Rs)], DATEADD ( 'Date'[calendar_date], -1, MONTH ) )
+				RETURN DIVIDE ( ThisMonth - LastMonth, LastMonth )
+			formatString: 0.0%
+
+		measure 'MTU MoM %' =
+				VAR ThisMonth = [Ordering users]
+				VAR LastMonth = CALCULATE ( [Ordering users], DATEADD ( 'Date'[calendar_date], -1, MONTH ) )
+				RETURN DIVIDE ( ThisMonth - LastMonth, LastMonth )
+			formatString: 0.0%
+
+		measure 'Orders per ordering user' = DIVIDE ( [Delivered orders], [Ordering users] )
+			formatString: #,0.00
+
+		measure 'Discount rate' = DIVIDE ( SUM ( vw_daily_kpis[discount] ), [GOV (Rs)] )
+			formatString: 0.0%
+
+		measure 'Cancellation rate' =
+				DIVIDE (
+					SUM ( vw_daily_kpis[cancelled_orders] ),
+					SUM ( vw_daily_kpis[cancelled_orders] ) + [Delivered orders]
+				)
+			formatString: 0.00%
+
+		measure 'Late-delivery rate' = DIVIDE ( SUM ( vw_daily_kpis[late_orders] ), SUM ( vw_daily_kpis[timed_orders] ) )
+			formatString: 0.0%
+
+	ref table vw_city_monthly
+
+		measure 'City GOV' = SUM ( vw_city_monthly[gov] )
+			formatString: #,0
+
+	ref table vw_session_funnel
+
+		measure 'Sessions opened' = SUM ( vw_session_funnel[app_open] )
+			formatString: #,0
+
+		measure 'Items viewed' = SUM ( vw_session_funnel[view_item] )
+			formatString: #,0
+
+		measure 'Added to cart' = SUM ( vw_session_funnel[add_to_cart] )
+			formatString: #,0
+
+		measure 'Checkouts started' = SUM ( vw_session_funnel[checkout_start] )
+			formatString: #,0
+
+		measure Payments = SUM ( vw_session_funnel[payment_success] )
+			formatString: #,0
+
+		measure 'Payment conversion' = DIVIDE ( [Payments], [Checkouts started] )
+			formatString: 0.0%
+
+		measure 'View to cart' = DIVIDE ( [Added to cart], [Items viewed] )
+			formatString: 0.0%
+
+		measure 'Cart to checkout' = DIVIDE ( [Checkouts started], [Added to cart] )
+			formatString: 0.0%
+
+	ref table vw_cohort_retention
+
+		measure 'Cohort retention' = DIVIDE ( SUM ( vw_cohort_retention[active_users] ), SUM ( vw_cohort_retention[cohort_users] ) )
+			formatString: 0%
+
+	ref table vw_user_churn
+
+		measure 'D7 retention' =
+				DIVIDE (
+					CALCULATE ( COUNTROWS ( vw_user_churn ), vw_user_churn[d7_retained] = TRUE () ),
+					COUNTROWS ( vw_user_churn )
+				)
+			formatString: 0.0%
+
+		measure 'D30 retention' =
+				DIVIDE (
+					CALCULATE ( COUNTROWS ( vw_user_churn ), vw_user_churn[d30_retained] = TRUE () ),
+					COUNTROWS ( vw_user_churn )
+				)
+			formatString: 0.0%
+
+		measure 'Churn rate' =
+				DIVIDE (
+					CALCULATE ( COUNTROWS ( vw_user_churn ), vw_user_churn[churned] = TRUE () ),
+					CALCULATE ( COUNTROWS ( vw_user_churn ), NOT ISBLANK ( vw_user_churn[churned] ) )
+				)
+			formatString: 0.0%
+
+	ref table vw_order_churn
+
+		measure 'Chance an order is the last' = DIVIDE ( SUM ( vw_order_churn[last_orders] ), SUM ( vw_order_churn[orders] ) )
+			formatString: 0.00%
+
+	ref table vw_store_daily
+
+		measure 'Orders per store per day' =
+				AVERAGEX (
+					VALUES ( vw_store_daily[store_name] ),
+					DIVIDE (
+						CALCULATE ( SUM ( vw_store_daily[delivered_orders] ) ),
+						CALCULATE ( DISTINCTCOUNT ( vw_store_daily[order_date] ) )
+					)
+				)
+			formatString: #,0.0
+
+		measure 'Break-even orders' = MAX ( vw_store_daily[break_even_orders] )
+			formatString: #,0
+
+		measure 'Contribution per order' = DIVIDE ( SUM ( vw_store_daily[contribution] ), SUM ( vw_store_daily[delivered_orders] ) )
+			formatString: #,0.0
+
+		measure 'Typical P50 minutes' = MEDIAN ( vw_store_daily[p50_delivery_mins] )
+			formatString: #,0.0
+
+		measure 'Typical P90 minutes' = MEDIAN ( vw_store_daily[p90_delivery_mins] )
+			formatString: #,0.0
+
+	ref table vw_store_fill_rate
+
+		measure 'Fill rate' = DIVIDE ( SUM ( vw_store_fill_rate[skus_in_stock] ), SUM ( vw_store_fill_rate[skus_tracked] ) )
+			formatString: 0.0%
+
+	ref table vw_experiment_results
+
+		measure 'Primary lift (pts)' = CALCULATE ( MAX ( vw_experiment_results[change] ), vw_experiment_results[role] = "primary" )
+			formatString: #,0.00
+
+		measure 'Primary p-value' = CALCULATE ( MAX ( vw_experiment_results[p_value] ), vw_experiment_results[role] = "primary" )
+			formatString: 0.0000
+
+		measure 'Lift CI' =
+				VAR Lo = CALCULATE ( MAX ( vw_experiment_results[ci95_low] ), vw_experiment_results[role] = "primary" )
+				VAR Hi = CALCULATE ( MAX ( vw_experiment_results[ci95_high] ), vw_experiment_results[role] = "primary" )
+				RETURN "+" & FORMAT ( Lo, "0.00" ) & " to +" & FORMAT ( Hi, "0.00" ) & " pts"
+
+		measure 'Decision by rule' =
+				CALCULATE (
+					MAX ( vw_experiment_results[status] ),
+					vw_experiment_results[metric] = "Decision by the pre-set rule"
+				)
+
+		measure Recommendation =
+				CALCULATE (
+					MAX ( vw_experiment_results[status] ),
+					vw_experiment_results[metric] = "Recommendation"
+				)

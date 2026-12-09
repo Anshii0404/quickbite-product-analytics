@@ -6,6 +6,10 @@ Format). "Check" names the BRD reference value it must reproduce (`docs/week_04_
 
 Table names assume the renames in the connection guide: **Date**, **City**, **Device**, **Business line**.
 
+A measure cannot share its name with any column (Power BI ignores case), so the GOV and AOV measures are
+named **GOV (Rs)** and **AOV (Rs)**: the views already have `gov` and `aov` columns (found 9 Dec). The KPIs keep
+their BRD names on the report.
+
 ## Why measures, not columns
 
 A measure is a formula Power BI recalculates for whatever is on screen: the same `AOV` measure gives the year's
@@ -15,12 +19,12 @@ be measures: the AOV of all orders is total GOV ÷ total orders, not the average
 ## Page 1. Executive KPIs (home table: vw_daily_kpis)
 
 ```dax
-GOV = SUM ( vw_daily_kpis[gov] )
+GOV (Rs) = SUM ( vw_daily_kpis[gov] )
 ```
 Format: whole number, thousands separator. Check 2: 305,621,355.
 
 ```dax
-GOV (Rs lakh) = DIVIDE ( [GOV], 100000 )
+GOV (Rs lakh) = DIVIDE ( [GOV (Rs)], 100000 )
 ```
 Format: decimal, 1 place. For the leadership cards (BRD decision Q2: ₹ lakh).
 
@@ -30,7 +34,7 @@ Delivered orders = SUM ( vw_daily_kpis[delivered_orders] )
 Format: whole number. Check 1: 577,610.
 
 ```dax
-AOV = DIVIDE ( [GOV], [Delivered orders] )
+AOV (Rs) = DIVIDE ( [GOV (Rs)], [Delivered orders] )
 ```
 Format: decimal, 1 place. Check 3: 529.1.
 
@@ -61,8 +65,8 @@ Check 5: 6,525.
 
 ```dax
 GOV MoM % =
-VAR ThisMonth = [GOV]
-VAR LastMonth = CALCULATE ( [GOV], DATEADD ( 'Date'[calendar_date], -1, MONTH ) )
+VAR ThisMonth = [GOV (Rs)]
+VAR LastMonth = CALCULATE ( [GOV (Rs)], DATEADD ( 'Date'[calendar_date], -1, MONTH ) )
 RETURN DIVIDE ( ThisMonth - LastMonth, LastMonth )
 ```
 Format: percentage, 1 place. Needs the Date table marked as a date table. Use on a card with a month selected.
@@ -81,7 +85,7 @@ Orders per ordering user = DIVIDE ( [Delivered orders], [Ordering users] )
 Format: decimal, 2 places. Orders per MTU on a monthly axis.
 
 ```dax
-Discount rate = DIVIDE ( SUM ( vw_daily_kpis[discount] ), [GOV] )
+Discount rate = DIVIDE ( SUM ( vw_daily_kpis[discount] ), [GOV (Rs)] )
 ```
 Format: percentage, 1 place.
 
