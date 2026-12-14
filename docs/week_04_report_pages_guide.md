@@ -337,3 +337,56 @@ day, 88%), Tier 1 top-right (about 138 a day, 97%).
 | AC4.1 | Orders-a-day chart | QB Malviya Nagar 48.6, QB Whitefield 139.4; the 4 Tier-2 stores red, left of the line at 100 |
 | AC4.2 | City tier slicer Tier 2, then Tier 1: Fill rate card (then clear the slicer) | 88.1%, 97.1% |
 | AC4.3 | No slicers: Contribution per order card, and the chart title | 105.9, "before rider and store costs" |
+
+## Page 5. Experiment readout (about 40 minutes)
+
+Duplicate the **Funnel** page, rename it **Experiment**, and delete the funnel, the matrix and the trend chart.
+vw_experiment_results is fixed to the test window and has no link to the shared filters, so the slicers show but do
+not change this page; the subtitle says so.
+
+### 1. Title
+
+- **Should we ship one-tap checkout?**
+- *A/B test 23 Nov-6 Dec 2026, users randomized 50/50. Fixed to the test window: the slicers do not apply to this
+  page.*
+
+### 2. KPI cards
+
+Swap the Card's fields for **Primary lift (pts)**, **Lift CI** and **Primary p-value**, renamed (double-click, type,
+**Enter**) to *Lift, checkout to payment per user (points)*, *95% confidence interval of the lift* and *p-value
+(0.0000 means p < 0.0001)*. They read **3.05 · +1.79 to +4.32 pts · 0.0000** (AC5.1).
+
+### 3. Control vs treatment
+
+**Clustered column chart** at x 30, y 400, width 560, height 330: Y-axis vw_experiment_results[control] and
+[treatment], renamed *Control (current checkout)* and *Treatment (one-tap)*. Visual filter role = **primary** (right-
+click role → Add to filters → Visual-level filters, tick primary). Data labels on, Values → decimal places 2;
+control `#A6A6A6`. Title **Checkout to payment per user (%): control vs one-tap**. It shows 79.71 against 82.76.
+
+### 4. Sample ratio, primary metric and guardrails
+
+**Table** at x 605, y 400, width 1285, height 330: metric, control, treatment, change, p_value, status; each number
+column set to **Don't summarize**; visual filter role: Select all, then untick **decision**. Values font 14, column
+headers 13 bold. Title **Sample-ratio check, primary metric and guardrails (change: points for the primary, % for
+guardrails)**. Five rows: AOV, cancellations, the primary, payment failures and *Users in the test* (5,659 against
+5,626, p = 0.76: the 50/50 split held).
+
+### 5. The two decisions, side by side
+
+**Card** at x 30, y 745, width 1140, height 180 with **Decision by rule** (renamed *Decision by the pre-set rule*) and
+**Recommendation**; Callout → Value → **Text wrap on**. It reads **DO NOT SHIP** next to **SHIP, and monitor
+cancellations for 2 weeks** (BRD decision Q1).
+
+Text box beneath at x 30, y 935, width 1140, height 130 (12 pt):
+
+**Why they differ:** the pre-set rule compares point estimates, and cancellations rose 6.3% (2.96% to 3.14%), past
+its 2% line. That change is not significant (p = 0.44, 95% interval -10% to +22%): a 3% rate on about 10,000 orders
+per arm cannot detect a 2% change. No guardrail is significantly worse and payment failures are significantly
+better, so ship and watch cancellations for two weeks.
+
+### 6. Check page 5 against the BRD
+
+| AC | How to check | Expected |
+| --- | --- | --- |
+| AC5.1 | Lift and interval cards | 3.05; +1.79 to +4.32 pts |
+| AC5.2 | Decision card and the text beneath | DO NOT SHIP; SHIP, and monitor cancellations for 2 weeks; the "Why they differ" line |

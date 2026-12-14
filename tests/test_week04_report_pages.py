@@ -215,3 +215,24 @@ def test_store_fill_rate_values_in_the_dax_doc(psql):
                      "FROM vw_store_fill_rate WHERE snapshot_date >= '2026-10-03' GROUP BY 1"))
     text = (ROOT / "docs" / "week_04_dax_measures.md").read_text(encoding="utf-8")
     assert f"QB Malviya Nagar {fill['QB Malviya Nagar']}%, QB Whitefield {fill['QB Whitefield']}%" in text
+
+
+def page5():
+    text = guide()
+    return text[text.index("## Page 5. Experiment readout"):]
+
+
+def test_page_5_matches_the_experiment_view(psql):
+    rows = {r[0]: r for r in psql("SELECT metric, role, control, treatment, change, p_value, ci95_low, ci95_high, status "
+                                  "FROM vw_experiment_results")}
+    primary = next(r for r in rows.values() if r[1] == "primary")
+    text = re.sub(r"\s+", " ", page5())
+    assert f"**{primary[4]} · +{primary[6]} to +{primary[7]} pts · 0.0000**" in text
+    assert f"| {primary[4]}; +{primary[6]} to +{primary[7]} pts |" in text
+    assert f"{float(primary[2]):.2f} against {float(primary[3]):.2f}" in text
+    rule, rec = rows["Decision by the pre-set rule"][8], rows["Recommendation"][8]
+    assert f"**{rule}** next to **{rec}**" in text and f"| {rule}; {rec};" in text
+    users = rows["Users in the test"]
+    assert f"{int(float(users[2])):,} against {int(float(users[3])):,}, p = {float(users[5]):.2f}" in text
+    cancel = rows["Cancellation rate (%)"]
+    assert f"rose {float(cancel[4]):.1f}% ({cancel[2]}% to {cancel[3]}%)" in text and f"p = {float(cancel[5]):.2f}" in text
