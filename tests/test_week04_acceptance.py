@@ -80,3 +80,72 @@ def test_screenshots_exist_and_are_jpegs():
 def test_report_file_exists():
     assert PBIX.stat().st_size > 1_000_000
     assert PBIX.read_bytes()[:2] == b"PK", "a .pbix file is a zip archive"
+
+
+# --- "So what" boxes, read from the saved report (Power BI's PBIR format: one JSON file per visual) ---
+
+GUIDE = ROOT / "docs" / "week_04_report_pages_guide.md"
+FINDINGS = ROOT / "docs" / "week_03_findings_log.md"
+PAGE_ORDER = ["Executive KPIs", "Funnel", "Retention", "Dark stores", "Experiment"]
+
+
+def so_what_boxes():
+    """{page name: paragraphs of its "So what" text box} from dashboard/QuickBite.pbix."""
+    import json
+    import zipfile
+
+    with zipfile.ZipFile(PBIX) as z:
+        names = z.namelist()
+        pages = {}
+        for n in names:
+            m = re.match(r"Report/definition/pages/([^/]+)/page\.json$", n)
+            if m:
+                pages[m.group(1)] = json.loads(z.read(n))["displayName"]
+        boxes = {}
+        for n in names:
+            m = re.match(r"Report/definition/pages/([^/]+)/visuals/[^/]+/visual\.json$", n)
+            if not m:
+                continue
+            visual = json.loads(z.read(n)).get("visual", {})
+            if visual.get("visualType") != "textbox":
+                continue
+            paras = visual["objects"]["general"][0]["properties"]["paragraphs"]
+            if paras and paras[0]["textRuns"][0]["value"] == "So what":
+                assert pages[m.group(1)] not in boxes, f"two So what boxes on {pages[m.group(1)]}"
+                boxes[pages[m.group(1)]] = paras
+    return boxes
+
+
+def guide_sentences():
+    block = GUIDE.read_text(encoding="utf-8").split('### 7. "So what" box', 1)[1].split("\n### ", 1)[0]
+    return {int(c[0]): c[1] for c in (
+        [x.strip() for x in line.strip().strip("|").split("|")] for line in block.splitlines())
+        if len(c) == 2 and c[0].isdigit()}
+
+
+def test_every_page_has_one_so_what_box_with_the_documented_text():
+    boxes = so_what_boxes()
+    assert sorted(boxes) == sorted(PAGE_ORDER)
+    documented = guide_sentences()
+    for number, page in enumerate(PAGE_ORDER, start=1):
+        body = " ".join(r["value"] for p in boxes[page][1:] for r in p["textRuns"]).strip()
+        assert "to be written" not in body.lower(), page
+        assert body == documented[number], f"page {number} ({page}) differs from the guide"
+        assert len(re.findall(r"[.!?](?:\s|$)", body)) == 2, f"page {number}: two sentences"
+
+
+def test_so_what_boxes_use_the_page_1_formatting():
+    for page, paras in so_what_boxes().items():
+        heading = paras[0]["textRuns"][0]["textStyle"]
+        assert heading.get("fontWeight") == "bold" and heading.get("fontSize") == "20pt", page
+        for p in paras[1:]:
+            for run in p["textRuns"]:
+                if run["value"].strip():
+                    assert run.get("textStyle", {}).get("fontSize") == "20pt", page
+
+
+def test_every_rupee_figure_in_a_so_what_box_is_in_the_findings_log():
+    log = FINDINGS.read_text(encoding="utf-8")
+    for page, sentence in guide_sentences().items():
+        for figure in re.findall(r"₹[\d.]+ (?:lakh|crore)", sentence):
+            assert figure in log, f"page {page}: {figure} is not in the findings log"
