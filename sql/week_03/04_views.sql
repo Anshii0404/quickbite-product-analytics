@@ -36,7 +36,7 @@ BEGIN
                                  'vw_user_churn', 'vw_order_churn', 'vw_store_daily', 'vw_store_fill_rate',
                                  'vw_experiment_results', 'vw_dim_city', 'vw_dim_device', 'vw_dim_business_line',
                                  'mv_city_monthly', 'mv_session_funnel', 'mv_user_churn', 'mv_order_churn',
-                                 'mv_experiment_results')
+                                 'mv_experiment_results', 'mv_store_daily')
     LOOP
         -- IF EXISTS: dropping a stored view with CASCADE also drops the plain view on top of it
         IF r.relkind = 'm' THEN EXECUTE format('DROP MATERIALIZED VIEW IF EXISTS %I CASCADE', r.relname);
@@ -300,8 +300,10 @@ CREATE VIEW vw_order_churn AS SELECT * FROM mv_order_churn;
 -- contribution per order. contribution = product margin + delivery fee -
 -- discount: what an order earns before rider and store running costs,
 -- which this data does not have.
+-- Stored (materialized) since 14 Dec 2026: the margin join over every order
+-- item took about 5.0 s as a plain view, at the 5-second limit.
 -- ---------------------------------------------------------------------
-CREATE VIEW vw_store_daily AS
+CREATE MATERIALIZED VIEW mv_store_daily AS
 WITH margin AS (
     SELECT i.order_id, SUM(i.qty * i.unit_price * k.margin_pct / 100.0) AS product_margin
     FROM order_items i
@@ -326,6 +328,8 @@ JOIN dark_stores s ON s.store_id = o.store_id
 LEFT JOIN margin m ON m.order_id = o.order_id
 WHERE o.status = 'delivered'
 GROUP BY 1, 2, 3, 4, 5, 6;
+
+CREATE VIEW vw_store_daily AS SELECT * FROM mv_store_daily;   -- what Power BI reads
 
 
 -- ---------------------------------------------------------------------

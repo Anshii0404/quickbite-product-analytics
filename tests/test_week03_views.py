@@ -23,7 +23,7 @@ VIEWS = {
 }
 
 
-STORED = ["mv_city_monthly", "mv_session_funnel", "mv_user_churn", "mv_order_churn", "mv_experiment_results"]
+STORED = ["mv_city_monthly", "mv_session_funnel", "mv_user_churn", "mv_order_churn", "mv_experiment_results", "mv_store_daily"]
 
 
 def one(psql, sql):
