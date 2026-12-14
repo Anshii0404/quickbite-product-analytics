@@ -236,3 +236,11 @@ def test_page_5_matches_the_experiment_view(psql):
     assert f"{int(float(users[2])):,} against {int(float(users[3])):,}, p = {float(users[5]):.2f}" in text
     cancel = rows["Cancellation rate (%)"]
     assert f"rose {float(cancel[4]):.1f}% ({cancel[2]}% to {cancel[3]}%)" in text and f"p = {float(cancel[5]):.2f}" in text
+
+
+def test_slicer_sync_example_matches_the_database(psql):
+    (sessions, paid) = psql("SELECT SUM(app_open), ROUND(100.0 * SUM(payment_success) / SUM(checkout_start), 1) "
+                            "FROM vw_session_funnel WHERE city = 'Bengaluru'")[0]
+    s = int(sessions)
+    indian = f"{s // 100000},{s // 1000 % 100:02d},{s % 1000:03d}"
+    assert f"(Bengaluru: {indian} sessions, {paid}% checkout to payment)" in re.sub(r"\s+", " ", guide())
