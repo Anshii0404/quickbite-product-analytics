@@ -176,3 +176,42 @@ def test_page_3_channel_and_late_delivery_values(psql):
 def test_page_3_heatmap_week_range(psql):
     (top,) = psql("SELECT MAX(week_number) FROM vw_cohort_retention")[0]
     assert int(top) > 12 and "*is less than* 13 (weeks 0-12)" in page3()
+
+
+def page4():
+    text = guide()
+    return text[text.index("## Page 4. Dark stores"):]
+
+
+LAST_90 = "order_date >= '2026-10-03'"
+
+
+def test_page_4_cards_match_the_database(psql):
+    (contrib,) = [float(x) for x in psql(
+        f"SELECT SUM(contribution) / SUM(delivered_orders) FROM vw_store_daily WHERE {LAST_90}")[0]]
+    (fill,) = [float(x) for x in psql("SELECT 100.0 * SUM(skus_in_stock) / SUM(skus_tracked) FROM vw_store_fill_rate "
+                                      "WHERE snapshot_date >= '2026-10-03'")[0]]
+    (p50, p90) = [float(x) for x in psql(
+        "SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY p50_delivery_mins), "
+        f"percentile_cont(0.5) WITHIN GROUP (ORDER BY p90_delivery_mins) FROM vw_store_daily WHERE {LAST_90}")[0]]
+    assert f"**{contrib:.1f} · {fill:.1f}% · {p50:.1f} · {p90:.1f}**" in re.sub(r"\s+", " ", page4())
+
+
+def test_page_4_break_even_split_and_checks(psql):
+    rows = psql(f"SELECT store_name, city_tier, ROUND(SUM(delivered_orders)::numeric / COUNT(DISTINCT order_date), 1), "
+                f"MAX(break_even_orders) FROM vw_store_daily WHERE {LAST_90} GROUP BY 1, 2")
+    below = sorted(name for name, tier, per_day, be in rows if float(per_day) < float(be))
+    assert below == sorted(name for name, tier, _, _ in rows if tier == "2") and len(below) == 4
+    per_day = {name: v for name, _, v, _ in rows}
+    assert f"QB Malviya Nagar {per_day['QB Malviya Nagar']}, QB Whitefield {per_day['QB Whitefield']}" in page4()
+    fill = dict((t, v) for t, v in psql(
+        "SELECT city_tier, ROUND(100.0 * SUM(skus_in_stock) / SUM(skus_tracked), 1) FROM vw_store_fill_rate "
+        "WHERE snapshot_date >= '2026-10-03' GROUP BY 1"))
+    assert f"| {fill['2']}%, {fill['1']}% |" in page4()
+
+
+def test_store_fill_rate_values_in_the_dax_doc(psql):
+    fill = dict(psql("SELECT store_name, ROUND(100.0 * SUM(skus_in_stock) / SUM(skus_tracked), 1) "
+                     "FROM vw_store_fill_rate WHERE snapshot_date >= '2026-10-03' GROUP BY 1"))
+    text = (ROOT / "docs" / "week_04_dax_measures.md").read_text(encoding="utf-8")
+    assert f"QB Malviya Nagar {fill['QB Malviya Nagar']}%, QB Whitefield {fill['QB Whitefield']}%" in text

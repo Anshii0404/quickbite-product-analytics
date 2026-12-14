@@ -35,7 +35,8 @@ BEGIN
                AND c.relname IN ('vw_daily_kpis', 'vw_city_monthly', 'vw_session_funnel', 'vw_cohort_retention',
                                  'vw_user_churn', 'vw_order_churn', 'vw_store_daily', 'vw_store_fill_rate',
                                  'vw_experiment_results', 'vw_dim_city', 'vw_dim_device', 'vw_dim_business_line',
-                                 'mv_session_funnel', 'mv_user_churn', 'mv_order_churn', 'mv_experiment_results')
+                                 'mv_city_monthly', 'mv_session_funnel', 'mv_user_churn', 'mv_order_churn',
+                                 'mv_experiment_results')
     LOOP
         -- IF EXISTS: dropping a stored view with CASCADE also drops the plain view on top of it
         IF r.relkind = 'm' THEN EXECUTE format('DROP MATERIALIZED VIEW IF EXISTS %I CASCADE', r.relname);
@@ -77,8 +78,10 @@ GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9;
 -- 2. vw_city_monthly: one row per month, city and business line
 -- Page 1 city ranking, with month-over-month GOV change.
 -- mtu here counts users within that city and line; do not add it across rows.
+-- MATERIALIZED (added 12 Dec 2026): the distinct count sorts 577,000 orders
+-- on disk and took 7-8 s as a view on a busy laptop.
 -- ---------------------------------------------------------------------
-CREATE VIEW vw_city_monthly AS
+CREATE MATERIALIZED VIEW mv_city_monthly AS
 WITH m AS (
     SELECT DATE_TRUNC('month', o.order_ts)::date                            AS month,
            u.city,
@@ -100,6 +103,8 @@ SELECT m.*,
        ROUND(100.0 * (gov - LAG(gov) OVER w) / NULLIF(LAG(gov) OVER w, 0), 1)             AS gov_mom_pct
 FROM m
 WINDOW w AS (PARTITION BY city, business_line ORDER BY month);
+
+CREATE VIEW vw_city_monthly AS SELECT * FROM mv_city_monthly;   -- what Power BI reads
 
 
 -- ---------------------------------------------------------------------

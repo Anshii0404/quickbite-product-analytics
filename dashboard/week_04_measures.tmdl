@@ -201,6 +201,13 @@ createOrReplace
 		measure 'Typical P90 minutes' = MEDIAN ( vw_store_daily[p90_delivery_mins] )
 			formatString: #,0.0
 
+		measure 'Store fill rate' =
+				CALCULATE (
+					[Fill rate],
+					TREATAS ( VALUES ( vw_store_daily[store_name] ), vw_store_fill_rate[store_name] )
+				)
+			formatString: 0.0%
+
 	ref table vw_store_fill_rate
 
 		measure 'Fill rate' = DIVIDE ( SUM ( vw_store_fill_rate[skus_in_stock] ), SUM ( vw_store_fill_rate[skus_tracked] ) )
