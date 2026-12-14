@@ -62,9 +62,20 @@ the other dropdowns: in the copy, remove the field (✕ in the Field well), tick
 Rename each slicer's heading by double-clicking the field in the **Field** well (calendar_date → Date, city →
 City, tier_label → City tier, and so on); wait a second after each rename before the next click.
 
-**Sync them to every page:** select a slicer → **View → Sync slicers** → tick *Sync* and *Visible* for all pages.
-Do this after the other pages exist, or tick them then. The device slicer does not reach the city ranking
-(vw_city_monthly has no device); the note under that chart says so.
+**Sync them to every page** (once pages 2-5 exist): a synced slicer is one slicer shared by several pages, so a city
+or date picked on one page holds on every page (BRD section 4). In the **Sync slicers** pane each page has two boxes:
+*Sync* (the page obeys the selection) and *Visible* (the slicer is shown there).
+
+1. Pages 2-5 were duplicated from page 1, so their slicers are separate, unlinked copies. On each of those pages,
+   click the five slicer headings (Ctrl+click after the first) and press Delete.
+2. On page 1: **View → Sync slicers**. Click a slicer's heading, then **Add and sync with all pages** at the top of
+   the pane: both boxes are ticked for every page and the slicer appears on each page in the same place. Repeat for
+   all five slicers.
+3. Test it: pick a city on page 1 and open page 2: the City slicer already shows it and the numbers change
+   (Bengaluru: 2,85,758 sessions, 84.9% checkout to payment). Clear it on any page and it clears everywhere.
+
+The device slicer does not reach the city ranking (vw_city_monthly has no device), and no slicer changes page 5
+(the experiment view is fixed to its test window); each page's subtitle says so.
 
 ### 3. KPI cards (one Card visual, 5 callouts)
 
@@ -150,7 +161,7 @@ two sentences from the "So what" column of the findings log."
 
 Clear City, set the dates back to 01-01-2026 and 31-12-2026, and save (Ctrl+S): the report opens as it was saved.
 
-**Slicer sync** (section 2) is done once pages 2-5 exist, so the five slicers are synced across all pages at once.
+**Slicer sync:** done once pages 2-5 exist (section 2 of page 1).
 
 ## Page 2. Funnel (about 45 minutes)
 
