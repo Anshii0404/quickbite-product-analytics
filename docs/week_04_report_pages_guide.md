@@ -29,8 +29,8 @@ visual's exact place in **Format → General → Properties → Size** and **Pos
   so one slicer filters every visual on the page.
 - **Colours:** accent `#2F5597` (dark blue) for what the page is about, grey `#A6A6A6` for the rest, red `#C00000`
   only for "below break-even" and "significantly worse" (BRD section 4).
-- **"So what" box:** a text box with a light grey border. The two sentences are yours to write, from the "So what"
-  column of `docs/week_03_findings_log.md`; until then it reads "So what: to be written".
+- **"So what" box:** a text box with a light grey border: **So what** in bold, then two sentences, what the numbers
+  mean and what to do (owner, action, ₹ at stake), from `docs/week_03_findings_log.md`. Segoe UI 20 pt throughout.
 
 ## Page 1. Executive KPIs (about 45 minutes)
 
@@ -144,9 +144,17 @@ Ops).*
 
 ### 7. "So what" box
 
-Text box at x 1185, y 745, width 705, height 320, 14 pt, border on (Format → General → Effects → Visual border):
-**So what** in bold, then your two sentences from the findings log. Until you write them it says "To be written:
-two sentences from the "So what" column of the findings log."
+Text box at x 1185, y 745, width 705, height 320, border on (Format → General → Effects → Visual border):
+**So what** in bold, then the two sentences, all Segoe UI 20 pt. Written on 14 Dec 2026 (page 1 by you, pages 2-5
+from Claude's draft); `tests/test_week04_acceptance.py` reads them from the saved report:
+
+| Page | So what |
+| --- | --- |
+| 1 | Quick commerce lifted GOV from July, but growth has stalled since the festive peak: December GOV is 8.1% below November and weekly ordering users are 2.1% below four weeks ago. Fix the Android Tier-2 payment step first: at ₹29 lakh a month (about ₹2.9 crore real), it is worth more than the next two fixes combined. |
+| 2 | Android users in Tier-2 cities complete only about 55% of checkouts, against about 85% for every other group, and they are normal at every earlier step, so the leak is the payment step itself, in every week of the year. The Checkout PM should fix that step for Android Tier-2 (one-tap checkout barely helps them): 5,274 more paid orders a month, about ₹29 lakh (₹2.9 crore real). |
+| 3 | Instagram signups are far less likely to still be ordering after 30 days than referrals (29.6% vs 67.2%), yet Instagram has grown to about 46% of signups since late September; and after 2 or more late deliveries, a user's next order is their last 4.87% of the time, against about 2%. Move Instagram budget to referral and organic (₹7.4 lakh a month) and cut repeat lateness with new-partner training and festive buffers (₹13.8 lakh); coupons are not the cause. |
+| 4 | All 4 Tier-2 dark stores take about 50 orders a day, half the 100 needed to break even, and are out of stock on about 12% of products against 3% in Tier 1. Pause new Tier-2 openings and bring their fill rate to Tier-1 levels before deciding their future: they are ₹42.6 lakh a month (about ₹4.3 crore real) short of break-even. |
+| 5 | One-tap checkout lifts checkout-to-payment by 3.05 points (79.71% to 82.76%, p < 0.0001) and cuts payment failures, while the rise in cancellations is within noise. Ship it to everyone and watch cancellations for two weeks: about ₹8.6 lakh a month (₹86 lakh real), but it does not fix Android Tier-2, which still needs its own fix. |
 
 ### 8. Check page 1 against the BRD
 

@@ -61,7 +61,7 @@ together they are the BRD's 1.94%.
 
 ## Screenshots
 
-Taken with no filters, 14 Dec 2026:
+Taken with no filters on 14 Dec 2026, retaken the same day after the "So what" text went in:
 
 | Page | File |
 | --- | --- |
@@ -73,5 +73,7 @@ Taken with no filters, 14 Dec 2026:
 
 ## Still open
 
-- The "So what" box on every page still says "To be written". Those two sentences per page are yours to write
-  (from the "So what" column of `docs/week_03_findings_log.md`); retake the screenshots afterwards.
+- Nothing in the report itself. The "So what" boxes were filled on 14 Dec 2026 (text in
+  `docs/week_04_report_pages_guide.md`, page 1, section 7) and the screenshots above were retaken with them.
+- The reviewer test (implementation plan, week 4 exit check) and the "So what (yours)" column of
+  `docs/week_03_findings_log.md`.
