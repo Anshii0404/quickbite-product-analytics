@@ -138,7 +138,7 @@ It has no relationships: it is a fixed list, not filtered by the slicers.
 
 ## Part E. Paste the measures (20 minutes)
 
-All the measures go in at once as a script, with their home tables and formats (37 in session 2; session 3 adds 7
+All the measures go in at once as a script, with their home tables and formats (37 in session 2; session 3 adds 8
 for page 1, see `docs/week_04_report_pages_guide.md`):
 
 1. Open **TMDL view** (the last icon on the left). Close the welcome tips.
@@ -146,7 +146,7 @@ for page 1, see `docs/week_04_report_pages_guide.md`):
    and paste (Ctrl+V).
 3. Ignore the "Cannot find name '[GOV (Rs)]'" problems: they name measures this same script creates.
 4. Click **Apply**. The Output tab says "Successfully applied TMDL script" and the Data pane (Model tab) shows
-   **Measures (37)** (44 once the session 3 measures are in). Save.
+   **Measures (37)** (45 once the session 3 measures are in). Save.
 
 The script is generated from `docs/week_04_dax_measures.md` (`python dashboard/week_04_make_measures_tmdl.py`), so
 the doc stays the one place to read or change a formula. A measure may not share a name with any column, case
@@ -178,6 +178,6 @@ table above. Then save the file as `dashboard/QuickBite.pbix`.
 | --- | --- |
 | "Could not load the PostgreSQL provider" | Update Power BI Desktop (recent versions include the driver), or install the Npgsql driver it names |
 | Encryption or certificate error | Untick **Encrypt connections** in the login box (Part A, step 4) |
-| A view is missing in the Navigator | Rebuild the views: `psql -U postgres -h localhost -d quickbite -f sql/week_03/04_views.sql`, then click the refresh icon at the top of the Navigator. The Navigator lists only tables and plain views, never materialized ones: that is why the 4 slow views are stored as `mv_*` with a plain `vw_*` view on top (found 8 Dec) |
+| A view is missing in the Navigator | Rebuild the views: `psql -U postgres -h localhost -d quickbite -f sql/week_03/04_views.sql`, then click the refresh icon at the top of the Navigator. The Navigator lists only tables and plain views, never materialized ones: that is why the slow views (5 since 12 Dec) are stored as `mv_*` with a plain `vw_*` view on top (found 8 Dec) |
 | A slicer does not filter a visual | That view has no link to the slicer's dimension (Part C), or the slicer was built on a view column instead of the dimension |
 | Numbers changed after a data reload | Run `sql/week_02/solutions/01_cleaning_solution.sql`, then `sql/week_03/04_views.sql`, then **Home → Refresh** |

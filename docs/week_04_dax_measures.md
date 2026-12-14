@@ -295,6 +295,17 @@ DIVIDE ( SUM ( vw_store_fill_rate[skus_in_stock] ), SUM ( vw_store_fill_rate[sku
 Home: vw_store_fill_rate. Format: percentage, 1 place. Checks 13-14: 88.1% for Tier 2, 97.1% for Tier 1, Date 3
 Oct-31 Dec.
 
+```dax
+Store fill rate =
+CALCULATE (
+    [Fill rate],
+    TREATAS ( VALUES ( vw_store_daily[store_name] ), vw_store_fill_rate[store_name] )
+)
+```
+Home: vw_store_daily. Format: percentage, 1 place. Fill rate for the stores of vw_store_daily on screen. The two store
+views share no store table, so a store on a vw_store_daily axis would not filter vw_store_fill_rate; TREATAS passes
+the store names across. For the scatter (one dot per store): QB Malviya Nagar 88.1%, QB Whitefield 97.0%.
+
 ## Page 5. Experiment readout (home table: vw_experiment_results)
 
 ```dax

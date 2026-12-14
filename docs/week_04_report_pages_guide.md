@@ -6,11 +6,11 @@ icon on the left).
 
 ## Before you start: the page 1 card measures
 
-Session 3 adds 7 measures for page 1 (`docs/week_04_dax_measures.md`): the 6 card measures ("WOU vs 4 weeks before
-%" and "Latest month, for the page 1 cards") and **City GOV (Rs lakh)** for the city chart. Load them the same way as
+Session 3 adds 8 measures (`docs/week_04_dax_measures.md`): the 6 card measures ("WOU vs 4 weeks before
+%" and "Latest month, for the page 1 cards"), **City GOV (Rs lakh)** for the city chart, and (page 4) **Store fill rate** for the dark-store scatter. Load them the same way as
 in session 2, Part E: in **TMDL view**, select all, paste the whole of `dashboard/week_04_measures.tmdl`, **Apply**.
 `createOrReplace` replaces the 37 measures already there and adds the new ones: the Data pane then shows
-**Measures (44)**.
+**Measures (45)**.
 
 ## Page layout rules (every page)
 
@@ -282,3 +282,58 @@ order is the user's last (%), by late deliveries so far**, subtitle off, data la
 | AC3.1 | Channel chart, D30 bars (page filter on, no slicers) | referral 67.2%, instagram 29.6% |
 | AC3.2 | Heatmap colour scale | Minimum 0 and maximum 1, not lowest/highest value |
 | AC3.3 | Late-delivery chart | 0: 1.98%, 1: 1.91% (1.94% together), 2+: 4.87% |
+
+## Page 4. Dark stores (about 45 minutes)
+
+Duplicate the **Funnel** page, rename it **Dark stores**, and delete the funnel, the matrix and the trend chart.
+
+### 1. Title and page filters
+
+- **Which dark stores are below break-even?**
+- *Last 90 days, 3 Oct-31 Dec 2026 (page filter). Quick commerce only. Sampled data: break-even 100 orders a day =
+  1,000 real.*
+
+**Page filters**, both Advanced filtering, *is on or after* 03-10-2026: vw_store_daily[order_date] and
+vw_store_fill_rate[snapshot_date]. If dragging a field into *Filters on this page* does nothing, right-click the
+field in the Data pane → **Add to filters → Page-level filters**.
+
+### 2. KPI cards
+
+Swap the Card's fields for **Contribution per order, Fill rate, Typical P50 minutes, Typical P90 minutes**. With the
+page filters and no slicers: **105.9 · 92.6% · 13.0 · 19.5**.
+
+### 3. Orders a day per store, with the break-even line
+
+**Clustered bar chart** at x 30, y 400, width 1140, height 330: Y-axis vw_store_daily[store_name], X-axis Orders per
+store per day; data labels on. Title **Orders a day per store; line = break-even (100 a day, 1,000 real)**.
+
+- **Analytics pane** (magnifier icon) → X-Axis Constant Line → + Add line → Value **100**, colour black,
+  transparency 0.
+- Visual → Bars → Color → *fx* → Rules on **Orders per store per day**: ≥ 0 and < 100 (Number) → `#C00000`; ≥ 100
+  and < 100000 → `#2F5597`. The 4 Tier-2 stores are the red bars left of the line.
+
+### 4. Fill rate against orders a day (one dot per store)
+
+Add the **Store fill rate** measure first (session 3; `docs/week_04_dax_measures.md`): the two store views share no
+store table, so plain Fill rate would give every dot the same value.
+
+**Scatter chart** at x 1185, y 400, width 705, height 330: Values vw_store_daily[store_name], X Axis Orders per store
+per day, Y Axis Store fill rate. Markers → Size multiplier 10; Markers → Color → *fx* → the same two rules as the
+bars. Title **Fill rate (%) vs orders a day, one dot per store**, subtitle off. Tier 2 sits bottom-left (about 50 a
+day, 88%), Tier 1 top-right (about 138 a day, 97%).
+
+### 5. Delivery minutes and contribution per order by store
+
+- **Clustered bar chart** at x 30, y 745, width 560, height 320: Y-axis store_name, X-axis Typical P50 minutes and
+  Typical P90 minutes; data labels on; P50 `#A6A6A6`, P90 `#2F5597`. Title **Delivery minutes on a typical day: P50
+  and P90 by store**.
+- **Clustered bar chart** at x 605, y 745, width 565, height 320: Y-axis store_name, X-axis Contribution per order;
+  data labels on; bars `#2F5597`. Title **Contribution per order (₹), before rider and store costs** (AC4.3 note).
+
+### 6. Check page 4 against the BRD
+
+| AC | How to check | Expected |
+| --- | --- | --- |
+| AC4.1 | Orders-a-day chart | QB Malviya Nagar 48.6, QB Whitefield 139.4; the 4 Tier-2 stores red, left of the line at 100 |
+| AC4.2 | City tier slicer Tier 2, then Tier 1: Fill rate card (then clear the slicer) | 88.1%, 97.1% |
+| AC4.3 | No slicers: Contribution per order card, and the chart title | 105.9, "before rider and store costs" |
