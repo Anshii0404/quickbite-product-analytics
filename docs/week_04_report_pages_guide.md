@@ -401,3 +401,9 @@ better, so ship and watch cancellations for two weeks.
 | --- | --- | --- |
 | AC5.1 | Lift and interval cards | 3.05; +1.79 to +4.32 pts |
 | AC5.2 | Decision card and the text beneath | DO NOT SHIP; SHIP, and monitor cancellations for 2 weeks; the "Why they differ" line |
+
+## Session 4: acceptance test
+
+With all five pages built, clear every slicer and re-check the 19 BRD reference values on the finished report,
+take one screenshot per page and save the report with page 1 open. The results (19 of 19 pass), the method and
+the screenshots are in `docs/week_04_acceptance.md`.
