@@ -1,5 +1,8 @@
 # Week 5, session 3: the 3-minute walkthrough video
 
+> **Skipped on 15 Dec 2026** (not needed for now). Kept as a ready script: it doubles as the spoken 3-minute
+> project story for interviews, and the video can be recorded later and linked from the README.
+
 A screen recording of the Power BI report with your voice over it. It goes in the README so that a recruiter or
 hiring manager can hear you explain the project without running anything. Aim for 2:45-3:00; about 420 words.
 

@@ -9,7 +9,6 @@ two-page recommendation memo for leadership.**
 > to uncover, including one hypothesis that turns out to be wrong.
 
 **Read first:** [the findings memo (PDF, 2 pages)](insights/findings_memo.pdf) ·
-**Watch:** 3-minute walkthrough (link to be added) ·
 **Dashboard:** [`dashboard/QuickBite.pbix`](dashboard/QuickBite.pbix) and [screenshots](#dashboard)
 
 ## The business problem
