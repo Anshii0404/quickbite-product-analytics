@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>QuickBite findings memo</title>
+<!-- QuickBite: week 5, session 1 - findings memo text. Build with: python insights/week_05_make_memo.py
+     The chart_* placeholders are filled from the database; every other number is typed here and checked
+     by tests/test_week05_findings_memo.py against the database and docs/week_03_findings_log.md. -->
+<style>
+  @page { size: A4; margin: 13mm 14mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10pt; line-height: 1.38; color: #1a1a1a; margin: 0; }
+  h1 { font-size: 17pt; margin: 0 0 2px; color: #1F3864; }
+  h2 { font-size: 11.5pt; margin: 12px 0 4px; color: #1F3864; border-bottom: 1.5px solid #2F5597; padding-bottom: 2px; }
+  h3 { font-size: 10pt; margin: 0 0 3px; }
+  p { margin: 0 0 6px; }
+  .meta { font-size: 8.5pt; color: #555; margin-bottom: 10px; }
+  .answer { background: #EEF3FA; border-left: 4px solid #2F5597; padding: 8px 12px; margin: 6px 0 4px; }
+  .answer ol { margin: 0; padding-left: 18px; }
+  .answer li { margin-bottom: 4px; }
+  table { border-collapse: collapse; width: 100%; font-size: 9pt; margin: 4px 0 6px; }
+  th, td { border-bottom: 1px solid #d0d0d0; padding: 4px 5px; text-align: left; vertical-align: top; }
+  th { background: #f2f2f2; font-weight: 600; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  .note { font-size: 8.8pt; color: #333; }
+  .page2 { page-break-before: always; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 16px; }
+  .card { border: 1px solid #d9d9d9; border-radius: 4px; padding: 7px 9px; break-inside: avoid; }
+  .card p { font-size: 8.8pt; margin: 4px 0 0; }
+  .wide { grid-column: 1 / -1; }
+  .tag { display: inline-block; font-size: 7.5pt; font-weight: 700; padding: 0 5px; border-radius: 3px; color: #fff; background: #2F5597; margin-right: 4px; }
+  .tag.no { background: #7f7f7f; }
+  .chart { display: block; margin-top: 3px; }
+  .chart .lbl { font-size: 8.5px; fill: #333; font-family: "Segoe UI", Arial, sans-serif; }
+  .chart .val { font-size: 8.5px; fill: #1a1a1a; font-family: "Segoe UI", Arial, sans-serif; }
+  .foot { font-size: 7.8pt; color: #666; margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<h1>QuickBite: growth has stalled, and four fixes would win back about ₹59 lakh a month</h1>
+<div class="meta">Findings memo to the QuickBite leadership team · Prepared by Anshika Jain · 15 Dec 2026 · Data: 1 Jan-31 Dec 2026, simulated
+app, 10% sample of users (multiply ₹ and counts by 10 for real scale; ₹1 lakh = ₹100,000)</div>
+
+<h2>The problem</h2>
+<p>QuickBite delivered 5,77,610 orders worth ₹3,056.2 lakh in 2026. Quick commerce, launched in July, lifted
+weekly GOV, but growth has stalled since the festive peak: December GOV is 8.1% below November, and weekly
+ordering users (our North Star, 6,525 in the latest full week) are 2.1% below four weeks earlier. Leadership asked:
+<b>is QuickBite growing, and what should we fix first?</b> Five hypotheses and one A/B test were checked in SQL.</p>
+
+<h2>The answer in three sentences</h2>
+<div class="answer"><ol>
+  <li>Growth is leaking in three places: Android users in Tier-2 cities fail at the payment step (55.0% of
+  checkouts complete, against about 85% for everyone else), Instagram signups stop ordering fast (29.6% still
+  ordering after 30 days, against 67.2% for referrals), and an order after two or more late deliveries is far
+  more often a user's last (4.87% against about 2%).</li>
+  <li>Four fixes, ranked below, are worth about ₹58.8 lakh a month together (about ₹5.9 crore at real scale),
+  starting with the Android Tier-2 payment step at ₹29.0 lakh.</li>
+  <li>Separately, all four Tier-2 dark stores run at about half of break-even: pause new Tier-2 openings until
+  their stock-outs are fixed.</li>
+</ol></div>
+
+<h2>Fix first: ranked by GOV at stake ÷ effort</h2>
+<table>
+  <tr><th>Rank</th><th>Fix</th><th>Owner</th><th class="num">GOV a month (sample)</th><th>Effort</th></tr>
+  <tr><td>1</td><td>Fix the payment step for Android users in Tier-2 cities (H2)</td><td>Checkout PM</td><td class="num">₹29.0 lakh</td><td>Medium</td></tr>
+  <tr><td>2</td><td>Ship one-tap checkout to everyone; watch cancellations for 2 weeks (A/B test)</td><td>Checkout PM</td><td class="num">₹8.6 lakh</td><td>Low</td></tr>
+  <tr><td>3</td><td>Move paid-social budget from Instagram towards referral and organic (H1)</td><td>Head of Growth</td><td class="num">₹7.4 lakh</td><td>Low</td></tr>
+  <tr><td>4</td><td>Cut late deliveries: shadow shifts for new partners, wider promises in the festive season (H3)</td><td>Delivery Ops</td><td class="num">₹13.8 lakh</td><td>Medium</td></tr>
+</table>
+<p class="note">Effort: Low = 1, Medium = 2, High = 3, agreed with each owner. Lateness is worth more than one-tap
+or Instagram but ranks last because it needs process change across cities. The four figures overlap a little
+(one-tap also lifts some Android Tier-2 payments), so treat ₹58.8 lakh as an upper estimate.</p>
+
+<h2>Decisions outside the ranking</h2>
+<p><b>Tier-2 dark stores (H5), a separate decision for the Head of QC Ops.</b> The four stores in Jaipur and
+Lucknow take 49-51 orders a day against a break-even of 100 and are out of stock on about 12% of products,
+against 3% in Tier 1. They are ₹42.6 lakh a month short of break-even: that is GOV they would need, not GOV a fix
+wins back, so it is not ranked. Proposed: pause new Tier-2 openings and bring their fill rate to Tier-1 levels
+(about 97%) before deciding whether to keep them.</p>
+<p><b>Coupons (H4): no action.</b> Coupon-heavy users do not churn more (56.9% against 58.3%, not significant),
+so coupon spend is not the retention problem.</p>
+
+<h2>What I need from you</h2>
+<p>Approval to (1) brief the Checkout PM on the Android Tier-2 payment fix and turn on one-tap checkout this
+week, (2) move next month's Instagram budget, and (3) pause Tier-2 dark store openings pending the fill-rate fix.
+The evidence for each finding is on page 2.</p>
+
+<div class="page2">
+<h2 style="margin-top:0">Evidence for each finding</h2>
+<div class="grid">
+
+  <div class="card">
+    <h3><span class="tag">H2 · Fix 1</span>Android Tier-2 users fail at payment</h3>
+    <svg class="chart" viewBox="0 0 330 90" width="330" height="90" role="img" xmlns="http://www.w3.org/2000/svg"><text x="112" y="15" text-anchor="end" class="lbl">Android Tier 1</text><rect x="118" y="4" width="142.8" height="15" fill="#A6A6A6"/><text x="264.8" y="15" class="val">85.0%</text><text x="112" y="36" text-anchor="end" class="lbl">Android Tier 2</text><rect x="118" y="25" width="92.4" height="15" fill="#C00000"/><text x="214.4" y="36" class="val">55.0%</text><text x="112" y="57" text-anchor="end" class="lbl">iOS Tier 1</text><rect x="118" y="46" width="142.8" height="15" fill="#A6A6A6"/><text x="264.8" y="57" class="val">85.0%</text><text x="112" y="78" text-anchor="end" class="lbl">iOS Tier 2</text><rect x="118" y="67" width="142.6" height="15" fill="#A6A6A6"/><text x="264.6" y="78" class="val">84.9%</text></svg>
+    <p>Checkout → payment, 1 Jan-22 Nov (before the A/B test). They are normal at every earlier step (93% view →
+    cart, 96% cart → checkout), so the leak is the payment step itself, in every week of the year: 5,274 paid
+    orders a month lost, ₹29.0 lakh.</p>
+  </div>
+
+  <div class="card">
+    <h3><span class="tag">A/B test · Fix 2</span>One-tap checkout works: ship it</h3>
+    <svg class="chart" viewBox="0 0 330 48" width="330" height="48" role="img" xmlns="http://www.w3.org/2000/svg"><text x="112" y="15" text-anchor="end" class="lbl">Control (current)</text><rect x="118" y="4" width="133.9" height="15" fill="#A6A6A6"/><text x="255.9" y="15" class="val">79.71%</text><text x="112" y="36" text-anchor="end" class="lbl">One-tap</text><rect x="118" y="25" width="139.0" height="15" fill="#2F5597"/><text x="261.0" y="36" class="val">82.76%</text></svg>
+    <p>Checkout → payment per user, 23 Nov-6 Dec: +3.05 points (95% CI +1.79 to +4.32, p &lt; 0.0001); payment
+    failures fell 12%. The pre-set rule says "do not ship" because cancellations rose 2.96% → 3.14%, but that
+    change is noise (p = 0.44). Recommendation: ship, and watch cancellations for two weeks. It barely helps
+    Android Tier-2 (66% → 68%), so fix 1 is still needed.</p>
+  </div>
+
+  <div class="card">
+    <h3><span class="tag">H1 · Fix 3</span>Instagram users stop ordering soonest</h3>
+    <svg class="chart" viewBox="0 0 330 90" width="330" height="90" role="img" xmlns="http://www.w3.org/2000/svg"><text x="112" y="15" text-anchor="end" class="lbl">Referral</text><rect x="118" y="4" width="112.9" height="15" fill="#A6A6A6"/><text x="234.9" y="15" class="val">67.2%</text><text x="112" y="36" text-anchor="end" class="lbl">Organic</text><rect x="118" y="25" width="87.7" height="15" fill="#A6A6A6"/><text x="209.7" y="36" class="val">52.2%</text><text x="112" y="57" text-anchor="end" class="lbl">Google Search</text><rect x="118" y="46" width="76.6" height="15" fill="#A6A6A6"/><text x="198.6" y="57" class="val">45.6%</text><text x="112" y="78" text-anchor="end" class="lbl">Instagram</text><rect x="118" y="67" width="49.7" height="15" fill="#2F5597"/><text x="171.7" y="78" class="val">29.6%</text></svg>
+    <p>Still ordering 30 days after signup, by channel (Jan-Nov signups). Instagram grew from about 25% to about
+    46% of signups from late September, so the mix is dragging retention down: ₹7.4 lakh a month.</p>
+  </div>
+
+  <div class="card">
+    <h3><span class="tag">H3 · Fix 4</span>Repeated lateness ends ordering</h3>
+    <svg class="chart" viewBox="0 0 330 69" width="330" height="69" role="img" xmlns="http://www.w3.org/2000/svg"><text x="112" y="15" text-anchor="end" class="lbl">0</text><rect x="118" y="4" width="55.4" height="15" fill="#A6A6A6"/><text x="177.4" y="15" class="val">1.98%</text><text x="112" y="36" text-anchor="end" class="lbl">1</text><rect x="118" y="25" width="53.5" height="15" fill="#A6A6A6"/><text x="175.5" y="36" class="val">1.91%</text><text x="112" y="57" text-anchor="end" class="lbl">2 or more</text><rect x="118" y="46" width="136.4" height="15" fill="#2F5597"/><text x="258.4" y="57" class="val">4.87%</text></svg>
+    <p>Chance an order is the user's last, by late deliveries so far. Lateness comes from new partners (quick
+    commerce: 17.7% late against 7.6% for experienced partners) and the festive season: 663 users a month stop
+    after repeated lateness, ₹13.8 lakh.</p>
+  </div>
+
+  <div class="card wide">
+    <h3><span class="tag">H5 · Separate decision</span>All four Tier-2 dark stores are at half of break-even</h3>
+    <svg class="chart" viewBox="0 0 330 186" width="330" height="186" role="img" xmlns="http://www.w3.org/2000/svg"><text x="144" y="15" text-anchor="end" class="lbl">QB Whitefield (T1)</text><rect x="150" y="4" width="126.4" height="15" fill="#A6A6A6"/><text x="280.4" y="15" class="val">139.4</text><text x="144" y="36" text-anchor="end" class="lbl">QB Koramangala (T1)</text><rect x="150" y="25" width="126.0" height="15" fill="#A6A6A6"/><text x="280.0" y="36" class="val">139.0</text><text x="144" y="57" text-anchor="end" class="lbl">QB Andheri (T1)</text><rect x="150" y="46" width="124.6" height="15" fill="#A6A6A6"/><text x="278.6" y="57" class="val">137.4</text><text x="144" y="78" text-anchor="end" class="lbl">QB Powai (T1)</text><rect x="150" y="67" width="123.6" height="15" fill="#A6A6A6"/><text x="277.6" y="78" class="val">136.3</text><text x="144" y="99" text-anchor="end" class="lbl">QB Gomti Nagar (T2)</text><rect x="150" y="88" width="46.0" height="15" fill="#C00000"/><text x="200.0" y="99" class="val">50.7</text><text x="144" y="120" text-anchor="end" class="lbl">QB Hazratganj (T2)</text><rect x="150" y="109" width="46.0" height="15" fill="#C00000"/><text x="200.0" y="120" class="val">50.7</text><text x="144" y="141" text-anchor="end" class="lbl">QB Vaishali Nagar (T2)</text><rect x="150" y="130" width="45.1" height="15" fill="#C00000"/><text x="199.1" y="141" class="val">49.7</text><text x="144" y="162" text-anchor="end" class="lbl">QB Malviya Nagar (T2)</text><rect x="150" y="151" width="44.1" height="15" fill="#C00000"/><text x="198.1" y="162" class="val">48.6</text><line x1="240.7" y1="0" x2="240.7" y2="172" stroke="#000" stroke-dasharray="3 2" stroke-width="1"/><text x="240.7" y="183" text-anchor="middle" class="lbl">break-even 100</text></svg>
+    <p>Orders a day per store, last 90 days (3 Oct-31 Dec). Tier-2 stores also use about 31% of capacity and are
+    out of stock on about 12% of products (Tier 1: 3%). Whether stock-outs also cause churn could not be shown
+    from this data.</p>
+  </div>
+
+  <div class="card wide">
+    <h3><span class="tag no">H4 · Rejected</span>Coupon-heavy users do not churn more</h3>
+    <p>Users with 3 or more orders: 56.9% of coupon-heavy users churned against 58.3% of the rest, a 1.4-point gap
+    in the other direction (two-proportion z-test p = 0.085, not significant). Order counts are alike (20.6 against
+    21.8). No change to coupons for retention.</p>
+  </div>
+
+</div>
+<p class="foot">Method: SQL on PostgreSQL 16 over a simulated year of app events, orders and stores (12 tables,
+about 5 million events), cleaned and checked before analysis. Every number here comes from the views behind the
+Power BI dashboard and is re-checked by automated tests. Sample figures; real scale is 10 times larger.</p>
+</div>
+
+</body>
+</html>
