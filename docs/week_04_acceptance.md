@@ -71,9 +71,10 @@ Taken with no filters on 14 Dec 2026, retaken the same day after the "So what" t
 | 4. Dark stores | `dashboard/screenshots/page_4_dark_stores.jpg` |
 | 5. Experiment | `dashboard/screenshots/page_5_experiment.jpg` |
 
-## Still open
+## Still open (none, 15 Dec 2026)
 
-- Nothing in the report itself. The "So what" boxes were filled on 14 Dec 2026 (text in
-  `docs/week_04_report_pages_guide.md`, page 1, section 7) and the screenshots above were retaken with them.
-- The reviewer test (implementation plan, week 4 exit check) and the "So what (yours)" column of
-  `docs/week_03_findings_log.md`.
+- The "So what" boxes were filled on 14 Dec 2026 (text in `docs/week_04_report_pages_guide.md`, page 1,
+  section 7) and the screenshots above were retaken with them.
+- The "So what" column of `docs/week_03_findings_log.md` was filled on 15 Dec 2026.
+- Week 4 was declared done by the project owner on 15 Dec 2026, which closes the reviewer test (exit check);
+  its result was not recorded here.

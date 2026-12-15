@@ -35,3 +35,11 @@ def test_fix_first_scores_are_impact_over_effort_and_ranked():
         assert abs(float(r[5]) - lakh / EFFORT[r[4]]) < 0.06
         scores.append(float(r[5]))
     assert scores == sorted(scores, reverse=True)
+
+
+def test_every_hypothesis_has_a_so_what_line():
+    for r in table_rows("| # | Hypothesis |"):
+        so_what = r[8]
+        assert so_what, f"{r[0]}: the So what column is empty"
+        assert so_what.endswith("."), f"{r[0]}: write the So what as one full sentence"
+        assert so_what.count(". ") == 0, f"{r[0]}: keep the So what to one sentence"
